@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from 'react';
-import { Calculator as CalcIcon, Check, ChevronDown, Coins, ShieldCheck } from 'lucide-react';
+import { Calculator as CalcIcon, Check, ChevronDown, Coins, RotateCcw, ShieldCheck, X } from 'lucide-react';
 
 type CalculatorMode = 'individual' | 'vat' | 'company';
 type NumericInput = number | '';
@@ -64,7 +64,7 @@ function MoneyInput({ label, value, onChange }: { label: string; value: NumericI
 }
 
 function ResultPanel({ title, children }: { title: string; children: React.ReactNode }) {
-  return <div className="md:col-span-5 p-8 rounded-3xl border border-amber-400/30 bg-white/15 backdrop-blur-md shadow-2xl"><h2 className="text-xl font-extrabold mb-6 text-amber-300 flex items-center gap-2"><Coins className="w-5 h-5" /> {title}</h2><div className="space-y-4">{children}</div></div>;
+  return <div className="rounded-3xl border border-white/15 bg-blue-950 p-6 text-white shadow-2xl sm:p-8"><h2 className="mb-6 flex items-center gap-2 text-xl font-extrabold text-white"><Coins className="h-5 w-5 text-amber-400" /> {title}</h2><div className="space-y-4">{children}</div></div>;
 }
 
 function ResultRow({ label, value, highlight = false }: { label: string; value: string; highlight?: boolean }) {
@@ -134,23 +134,25 @@ function SelectInput({ label, value, options, onChange }: { label: string; value
 export default function Calculator() {
   const [mode, setMode] = useState<CalculatorMode>('individual');
   const [showAdvancedIndividualInputs, setShowAdvancedIndividualInputs] = useState(false);
+  const [showResults, setShowResults] = useState(false);
+  const closeResultsButtonRef = useRef<HTMLButtonElement>(null);
   const [individual, setIndividual] = useState({
-    basicSalary: 300000,
-    housingAllowance: 100000,
-    transportAllowance: 50000,
+    basicSalary: 0,
+    housingAllowance: 0,
+    transportAllowance: 0,
     otherAllowances: 0,
     bonus: 0,
     commission: 0,
     otherEmploymentIncome: 0,
     annualRent: 0,
-    pension: 360000,
+    pension: 0,
     nhf: 0,
     nhis: 0,
     mortgageInterest: 0,
     lifeInsurance: 0
   });
-  const [vat, setVat] = useState<{ amount: NumericInput; inputVat: NumericInput; pricing: string; supply: string }>({ amount: 1000000, inputVat: 0, pricing: 'exclusive', supply: 'taxable' });
-  const [company, setCompany] = useState<{ turnover: NumericInput; profit: NumericInput; fixedAssets: NumericInput }>({ turnover: 10000000, profit: 3000000, fixedAssets: 50000000 });
+  const [vat, setVat] = useState<{ amount: NumericInput; inputVat: NumericInput; pricing: string; supply: string }>({ amount: 0, inputVat: 0, pricing: 'exclusive', supply: 'taxable' });
+  const [company, setCompany] = useState<{ turnover: NumericInput; profit: NumericInput; fixedAssets: NumericInput }>({ turnover: 0, profit: 0, fixedAssets: 0 });
 
   // NEW ADDITION: Listens for URL hashes like #vat to switch tabs automatically
   useEffect(() => {
@@ -165,7 +167,48 @@ export default function Calculator() {
     return () => window.removeEventListener('hashchange', syncModeFromHash);
   }, []);
 
+  useEffect(() => {
+    if (!showResults) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeResultsButtonRef.current?.focus();
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowResults(false);
+    };
+    window.addEventListener('keydown', handleEscape);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, [showResults]);
+
   const updateIndividual = (field: keyof typeof individual, value: NumericInput) => setIndividual((current) => ({ ...current, [field]: value }));
+  const resetCurrentCalculator = () => {
+    if (mode === 'individual') {
+      setIndividual({
+        basicSalary: 0,
+        housingAllowance: 0,
+        transportAllowance: 0,
+        otherAllowances: 0,
+        bonus: 0,
+        commission: 0,
+        otherEmploymentIncome: 0,
+        annualRent: 0,
+        pension: 0,
+        nhf: 0,
+        nhis: 0,
+        mortgageInterest: 0,
+        lifeInsurance: 0
+      });
+    } else if (mode === 'vat') {
+      setVat((current) => ({ ...current, amount: 0, inputVat: 0 }));
+    } else {
+      setCompany({ turnover: 0, profit: 0, fixedAssets: 0 });
+    }
+  };
   const monthlyEmploymentIncome = toNumber(individual.basicSalary) + toNumber(individual.housingAllowance) + toNumber(individual.transportAllowance) + toNumber(individual.otherAllowances) + toNumber(individual.bonus) + toNumber(individual.commission) + toNumber(individual.otherEmploymentIncome);
   const annualEmploymentIncome = monthlyEmploymentIncome * 12;
   const annualIncome = annualEmploymentIncome;
@@ -187,15 +230,205 @@ export default function Calculator() {
 
   return (
     <main className="min-h-screen bg-transparent">
-      <section className="tcc-canvas pt-32 pb-16 px-6 border-b border-slate-200/60"><div className="max-w-4xl mx-auto text-center"><span className="text-blue-700 font-bold tracking-[0.2em] uppercase text-xs mb-4 block animate-fade-in-up">Interactive Fiscal Tool</span><h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-6 animate-fade-in-up animation-delay-200 opacity-0 [animation-fill-mode:forwards]">Nigeria Tax Calculator.</h1><p className="text-slate-600 max-w-xl mx-auto text-base leading-relaxed animate-fade-in-up animation-delay-400 opacity-0 [animation-fill-mode:forwards]">Estimate {legalParameters.taxYear} personal income tax, VAT, and company tax obligations using the Nigeria Tax Act 2025 framework.</p></div></section>
-      <section className="py-20 px-6 bg-linear-to-br from-blue-950 via-blue-900 to-slate-900 animate-moving-gradient text-white"><div className="max-w-5xl mx-auto">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2 mb-8 rounded-2xl border border-white/15 bg-white/10">{([['individual', 'Individual / PAYE'], ['vat', 'VAT'], ['company', 'Company tax']] as const).map(([value, label]) => <button key={value} onClick={() => setMode(value)} className={`px-4 py-3 rounded-xl text-sm font-bold transition-colors ${mode === value ? 'bg-amber-400 text-blue-950' : 'text-blue-100 hover:bg-white/10'}`}>{label}</button>)}</div>
-        {mode === 'individual' && <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start"><div className="md:col-span-7 p-8 rounded-3xl border border-white/20 bg-white/10 backdrop-blur-md shadow-2xl"><h2 className="text-xl font-extrabold mb-6 flex items-center gap-2"><CalcIcon className="w-5 h-5 text-amber-400" /> Individual / PAYE inputs</h2><p className="mb-5 text-xs leading-relaxed text-blue-200/70">Enter monthly taxable employment amounts. Pension, NHF, NHIS, mortgage interest, life insurance and rent are annual amounts.</p><div className="grid grid-cols-1 sm:grid-cols-2 gap-5"><MoneyInput label="Basic salary (monthly)" value={individual.basicSalary} onChange={(value) => updateIndividual('basicSalary', value)} /><MoneyInput label="Housing allowance (monthly)" value={individual.housingAllowance} onChange={(value) => updateIndividual('housingAllowance', value)} /><MoneyInput label="Transport allowance (monthly)" value={individual.transportAllowance} onChange={(value) => updateIndividual('transportAllowance', value)} /><MoneyInput label="Other allowances (monthly)" value={individual.otherAllowances} onChange={(value) => updateIndividual('otherAllowances', value)} /></div><button type="button" aria-expanded={showAdvancedIndividualInputs} aria-controls="advanced-individual-inputs" onClick={() => setShowAdvancedIndividualInputs((current) => !current)} className="mt-6 flex w-full items-center justify-between rounded-2xl border border-white/15 bg-white/5 px-4 py-3 text-left text-sm font-bold text-blue-100 transition-colors hover:border-amber-400/60 hover:text-white"><span>{showAdvancedIndividualInputs ? 'Hide advanced options' : 'Show advanced options'}</span><ChevronDown className={`h-4 w-4 text-amber-300 transition-transform duration-200 ${showAdvancedIndividualInputs ? 'rotate-180' : ''}`} /></button>{showAdvancedIndividualInputs && <div id="advanced-individual-inputs" className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-5"><MoneyInput label="Bonus (monthly equivalent)" value={individual.bonus} onChange={(value) => updateIndividual('bonus', value)} /><MoneyInput label="Commission (monthly equivalent)" value={individual.commission} onChange={(value) => updateIndividual('commission', value)} /><MoneyInput label="Other employment income (monthly)" value={individual.otherEmploymentIncome} onChange={(value) => updateIndividual('otherEmploymentIncome', value)} /><MoneyInput label="Qualifying annual rent paid" value={individual.annualRent} onChange={(value) => updateIndividual('annualRent', value)} /><MoneyInput label="Annual pension contribution" value={individual.pension} onChange={(value) => updateIndividual('pension', value)} /><MoneyInput label="Annual NHF contribution" value={individual.nhf} onChange={(value) => updateIndividual('nhf', value)} /><MoneyInput label="Annual NHIS contribution" value={individual.nhis} onChange={(value) => updateIndividual('nhis', value)} /><MoneyInput label="Annual mortgage interest" value={individual.mortgageInterest} onChange={(value) => updateIndividual('mortgageInterest', value)} /><MoneyInput label="Annual life insurance / annuity" value={individual.lifeInsurance} onChange={(value) => updateIndividual('lifeInsurance', value)} /></div>}<div className="mt-6 p-4 rounded-2xl bg-white/5 border border-white/10 flex items-start gap-3 text-xs text-blue-100"><ShieldCheck className="w-5 h-5 text-amber-400 shrink-0" /><p>For {legalParameters.taxYear}, the configurable minimum-wage threshold is {formatNaira(legalParameters.minimumWageMonthly)} monthly. Rent relief is {legalParameters.rentReliefRate * 100}% of qualifying annual rent, capped at {formatNaira(legalParameters.rentReliefCap)}.</p></div></div><ResultPanel title="Personal tax estimate"><ResultRow label="Annual taxable employment income" value={formatNaira(annualIncome)} /><ResultRow label="Eligible deductions" value={formatNaira(eligibleDeductions)} /><ResultRow label="Chargeable income" value={formatNaira(chargeableIncome)} /><ResultRow label="Annual PIT" value={formatNaira(individualTax)} /><ResultRow label="Estimated monthly PIT" value={formatNaira(monthlyPAYE)} /><ResultRow label="Estimated net annual income" value={formatNaira(netAnnualIncome)} highlight /></ResultPanel></div>}
+      <section className="tcc-canvas border-b border-slate-200/60 px-6 pb-12 pt-32">
+        <div className="mx-auto max-w-4xl text-center">
+          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-widest text-blue-800">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" /> Free · instant estimate
+          </span>
+          <h1 className="mb-4 text-4xl font-extrabold tracking-tight text-slate-900 md:text-5xl">Nigeria Tax Calculator</h1>
+          <p className="mx-auto max-w-2xl text-sm leading-relaxed text-slate-600">
+            Quick {legalParameters.taxYear} tax estimates for individuals and businesses.
+          </p>
+        </div>
+      </section>
 
-        {mode === 'vat' && <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start"><div className="md:col-span-7 p-8 rounded-3xl border border-white/20 bg-white/10 backdrop-blur-md shadow-2xl"><h2 className="text-xl font-extrabold mb-6 flex items-center gap-2"><CalcIcon className="w-5 h-5 text-amber-400" /> VAT inputs</h2><div className="space-y-5"><MoneyInput label="Transaction amount" value={vat.amount} onChange={(value) => setVat((current) => ({ ...current, amount: value }))} /><MoneyInput label="Allowable input VAT" value={vat.inputVat} onChange={(value) => setVat((current) => ({ ...current, inputVat: value }))} /><SelectInput label="Price display" value={vat.pricing} options={[['exclusive', 'Amount before VAT'], ['inclusive', 'Amount already includes VAT']]} onChange={(value) => setVat((current) => ({ ...current, pricing: value }))} /><SelectInput label="Supply category" value={vat.supply} options={[['taxable', 'Taxable supply'], ['zero-rated', 'Zero-rated supply'], ['exempt', 'Exempt supply']]} onChange={(value) => setVat((current) => ({ ...current, supply: value }))} /></div></div><ResultPanel title="VAT estimate"><ResultRow label="Taxable value" value={formatNaira(taxableValue)} /><ResultRow label="Output VAT (7.5%)" value={formatNaira(vatAmount)} /><ResultRow label="Input VAT credit" value={formatNaira(toNumber(vat.inputVat))} /><ResultRow label="VAT payable" value={formatNaira(vatPayable)} highlight /></ResultPanel></div>}
+      <section className="bg-linear-to-br from-blue-950 via-blue-900 to-slate-900 px-5 pb-36 pt-8 text-white sm:px-6 sm:py-14">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-8">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-blue-200">Choose what you want to estimate</p>
+            <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/15 bg-white/10 p-1.5 sm:gap-2 sm:p-2" aria-label="Calculator type">
+              {([['individual', 'Personal income tax'], ['vat', 'Value added tax'], ['company', 'Company tax']] as const).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={mode === value}
+                  aria-label={`${label} calculator`}
+                  onClick={() => setMode(value)}
+                  className={`rounded-xl px-1.5 py-3 text-xs font-bold leading-tight transition-all sm:px-4 sm:py-3.5 sm:text-sm ${mode === value ? 'bg-amber-400 text-blue-950 shadow-lg' : 'text-blue-100 hover:bg-white/10 hover:text-white'}`}
+                >
+                  {value === 'individual' ? 'Personal' : value === 'vat' ? 'VAT' : 'Company'}
+                </button>
+              ))}
+            </div>
+          </div>
 
-        {mode === 'company' && <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start"><div className="md:col-span-7 p-8 rounded-3xl border border-white/20 bg-white/10 backdrop-blur-md shadow-2xl"><h2 className="text-xl font-extrabold mb-6 flex items-center gap-2"><CalcIcon className="w-5 h-5 text-amber-400" /> Company tax inputs</h2><div className="space-y-5"><MoneyInput label="Annual gross turnover" value={company.turnover} onChange={(value) => setCompany((current) => ({ ...current, turnover: value }))} /><MoneyInput label="Assessable / chargeable profit" value={company.profit} onChange={(value) => setCompany((current) => ({ ...current, profit: value }))} /><MoneyInput label="Total fixed assets" value={company.fixedAssets} onChange={(value) => setCompany((current) => ({ ...current, fixedAssets: value }))} /></div><div className="mt-6 p-4 rounded-2xl bg-white/5 border border-white/10 text-xs text-blue-100">Small company threshold: turnover up to N100,000,000 and fixed assets up to N250,000,000.</div></div><ResultPanel title="Company tax estimate"><ResultRow label="Company category" value={isSmallCompany ? 'Small company' : 'Other company'} /><ResultRow label="CIT" value={formatNaira(cit)} /><ResultRow label="Development levy (4%)" value={formatNaira(developmentLevy)} /><ResultRow label="Total estimated tax" value={formatNaira(cit + developmentLevy)} highlight /></ResultPanel></div>}
-      </div></section>
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-blue-100">Enter figures for an estimate.</p>
+            <button type="button" onClick={resetCurrentCalculator} className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-bold text-blue-100 transition-colors hover:border-amber-300 hover:text-white">
+              <RotateCcw className="h-3.5 w-3.5" /> Reset values
+            </button>
+          </div>
+
+          {mode === 'individual' && (
+            <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-12">
+              <div className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-xl backdrop-blur-md sm:p-7 md:col-span-7">
+                <h2 className="mb-2 flex items-center gap-2 text-xl font-extrabold"><CalcIcon className="h-5 w-5 text-amber-400" /> Your employment income</h2>
+                <p className="mb-5 text-sm leading-relaxed text-blue-100/75">Enter monthly salary and allowances.</p>
+                <div className="grid grid-cols-1 gap-4">
+                  <MoneyInput label="Basic salary · monthly" value={individual.basicSalary} onChange={(value) => updateIndividual('basicSalary', value)} />
+                  <MoneyInput label="Housing allowance · monthly" value={individual.housingAllowance} onChange={(value) => updateIndividual('housingAllowance', value)} />
+                  <MoneyInput label="Transport allowance · monthly" value={individual.transportAllowance} onChange={(value) => updateIndividual('transportAllowance', value)} />
+                  <MoneyInput label="Other allowances · monthly" value={individual.otherAllowances} onChange={(value) => updateIndividual('otherAllowances', value)} />
+                </div>
+                <button type="button" aria-expanded={showAdvancedIndividualInputs} aria-controls="advanced-individual-inputs" onClick={() => setShowAdvancedIndividualInputs((current) => !current)} className="mt-6 flex w-full items-center justify-between rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-left text-sm font-bold text-blue-100 transition-colors hover:border-amber-400/60 hover:text-white">
+                  <span>{showAdvancedIndividualInputs ? 'Hide optional income and deductions' : 'Add optional income and deductions'}</span>
+                  <ChevronDown className={`h-4 w-4 text-amber-300 transition-transform duration-200 ${showAdvancedIndividualInputs ? 'rotate-180' : ''}`} />
+                </button>
+                {showAdvancedIndividualInputs && (
+                  <div id="advanced-individual-inputs" className="mt-5 grid grid-cols-1 gap-4">
+                    <MoneyInput label="Bonus · monthly" value={individual.bonus} onChange={(value) => updateIndividual('bonus', value)} />
+                    <MoneyInput label="Commission · monthly" value={individual.commission} onChange={(value) => updateIndividual('commission', value)} />
+                    <MoneyInput label="Other employment income · monthly" value={individual.otherEmploymentIncome} onChange={(value) => updateIndividual('otherEmploymentIncome', value)} />
+                    <MoneyInput label="Qualifying rent paid · annual" value={individual.annualRent} onChange={(value) => updateIndividual('annualRent', value)} />
+                    <MoneyInput label="Pension contribution · annual" value={individual.pension} onChange={(value) => updateIndividual('pension', value)} />
+                    <MoneyInput label="NHF contribution · annual" value={individual.nhf} onChange={(value) => updateIndividual('nhf', value)} />
+                    <MoneyInput label="NHIS contribution · annual" value={individual.nhis} onChange={(value) => updateIndividual('nhis', value)} />
+                    <MoneyInput label="Mortgage interest · annual" value={individual.mortgageInterest} onChange={(value) => updateIndividual('mortgageInterest', value)} />
+                    <MoneyInput label="Life insurance / annuity · annual" value={individual.lifeInsurance} onChange={(value) => updateIndividual('lifeInsurance', value)} />
+                  </div>
+                )}
+                <div className="mt-6 flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-xs leading-relaxed text-blue-100">
+                  <ShieldCheck className="h-5 w-5 shrink-0 text-amber-400" />
+                  <p>Minimum-wage threshold: {formatNaira(legalParameters.minimumWageMonthly)} monthly. Rent relief is capped at {formatNaira(legalParameters.rentReliefCap)}.</p>
+                </div>
+              </div>
+              <div className="hidden md:col-span-5 md:block">
+                <ResultPanel title="Personal tax estimate">
+                  <ResultRow label="Annual employment income" value={formatNaira(annualIncome)} />
+                  <ResultRow label="Eligible deductions" value={formatNaira(eligibleDeductions)} />
+                  <ResultRow label="Chargeable income" value={formatNaira(chargeableIncome)} />
+                  <ResultRow label="Estimated annual PIT" value={formatNaira(individualTax)} highlight />
+                  <ResultRow label="Estimated monthly PAYE" value={formatNaira(monthlyPAYE)} highlight />
+                  <ResultRow label="Estimated net annual income" value={formatNaira(netAnnualIncome)} />
+                </ResultPanel>
+              </div>
+            </div>
+          )}
+
+          {mode === 'vat' && (
+            <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-12">
+              <div className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-xl backdrop-blur-md sm:p-7 md:col-span-7">
+                <h2 className="mb-2 flex items-center gap-2 text-xl font-extrabold"><CalcIcon className="h-5 w-5 text-amber-400" /> Enter transaction details</h2>
+                <p className="mb-5 text-sm leading-relaxed text-blue-100/75">Enter the amount and choose the VAT treatment.</p>
+                <div className="grid grid-cols-1 gap-4">
+                  <MoneyInput label="Transaction amount" value={vat.amount} onChange={(value) => setVat((current) => ({ ...current, amount: value }))} />
+                  <MoneyInput label="Allowable input VAT credit" value={vat.inputVat} onChange={(value) => setVat((current) => ({ ...current, inputVat: value }))} />
+                  <SelectInput label="Price display" value={vat.pricing} options={[['exclusive', 'Amount before VAT'], ['inclusive', 'Amount already includes VAT']]} onChange={(value) => setVat((current) => ({ ...current, pricing: value }))} />
+                  <SelectInput label="Supply category" value={vat.supply} options={[['taxable', 'Taxable supply'], ['zero-rated', 'Zero-rated supply'], ['exempt', 'Exempt supply']]} onChange={(value) => setVat((current) => ({ ...current, supply: value }))} />
+                </div>
+                <div className="hidden md:col-span-5 md:block">
+                  <ResultPanel title="VAT estimate">
+                    <ResultRow label="Taxable value" value={formatNaira(taxableValue)} />
+                    <ResultRow label="Output VAT (7.5%)" value={formatNaira(vatAmount)} />
+                    <ResultRow label="Input VAT credit" value={formatNaira(toNumber(vat.inputVat))} />
+                    <ResultRow label="Estimated VAT payable" value={formatNaira(vatPayable)} highlight />
+                  </ResultPanel>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {mode === 'company' && (
+            <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-12">
+              <div className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-xl backdrop-blur-md sm:p-7 md:col-span-7">
+                <h2 className="mb-2 flex items-center gap-2 text-xl font-extrabold"><CalcIcon className="h-5 w-5 text-amber-400" /> Enter company figures</h2>
+                <p className="mb-5 text-sm leading-relaxed text-blue-100/75">Enter annual turnover, profit, and fixed assets.</p>
+                <div className="grid grid-cols-1 gap-4">
+                  <MoneyInput label="Annual gross turnover" value={company.turnover} onChange={(value) => setCompany((current) => ({ ...current, turnover: value }))} />
+                  <MoneyInput label="Assessable / chargeable profit" value={company.profit} onChange={(value) => setCompany((current) => ({ ...current, profit: value }))} />
+                  <MoneyInput label="Total fixed assets" value={company.fixedAssets} onChange={(value) => setCompany((current) => ({ ...current, fixedAssets: value }))} />
+                </div>
+                <p className="mt-5 rounded-2xl border border-white/10 bg-white/5 p-4 text-xs leading-relaxed text-blue-100">Small company: turnover up to N100m and assets up to N250m.</p>
+              </div>
+              <div className="hidden md:col-span-5 md:block">
+                <ResultPanel title="Company tax estimate">
+                  <ResultRow label="Company category" value={isSmallCompany ? 'Small company' : 'Other company'} />
+                  <ResultRow label="CIT" value={formatNaira(cit)} />
+                  <ResultRow label="Development levy (4%)" value={formatNaira(developmentLevy)} />
+                  <ResultRow label="Estimated total tax" value={formatNaira(cit + developmentLevy)} highlight />
+                </ResultPanel>
+              </div>
+            </div>
+          )}
+
+          <p className="mt-6 text-xs leading-relaxed text-blue-200/70">
+            Educational estimate only; not tax or legal advice.
+          </p>
+        </div>
+      </section>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-blue-950/95 p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur-xl md:hidden">
+        <button type="button" onClick={() => setShowResults(true)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3.5 text-base font-extrabold text-blue-950 shadow-lg transition-colors active:bg-amber-300">
+          <CalcIcon className="h-5 w-5" /> Calculate estimate
+        </button>
+      </div>
+
+      {showResults && (
+        <div
+          className="calculator-modal-backdrop fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/75 p-0 backdrop-blur-sm md:hidden sm:items-center sm:p-6"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setShowResults(false);
+          }}
+        >
+          <section role="dialog" aria-modal="true" aria-labelledby="calculator-results-title" className="calculator-modal-panel max-h-[85dvh] w-full overflow-y-auto rounded-t-3xl border border-white/15 bg-blue-950 p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] text-white shadow-2xl sm:max-h-[85vh] sm:max-w-xl sm:rounded-3xl sm:p-8">
+            <div className="mb-6 flex items-start justify-between gap-4">
+              <div>
+                <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-300">Your estimate is ready</p>
+                <h2 id="calculator-results-title" className="text-2xl font-extrabold text-white">
+                  {mode === 'individual' ? 'Personal tax estimate' : mode === 'vat' ? 'VAT estimate' : 'Company tax estimate'}
+                </h2>
+              </div>
+              <button ref={closeResultsButtonRef} type="button" onClick={() => setShowResults(false)} aria-label="Close results" className="rounded-full border border-white/15 p-2 text-blue-100 transition-colors hover:bg-white/10 hover:text-white">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {mode === 'individual' && (
+              <ResultPanel title="Personal tax estimate">
+                <ResultRow label="Annual employment income" value={formatNaira(annualIncome)} />
+                <ResultRow label="Eligible deductions" value={formatNaira(eligibleDeductions)} />
+                <ResultRow label="Chargeable income" value={formatNaira(chargeableIncome)} />
+                <ResultRow label="Estimated annual PIT" value={formatNaira(individualTax)} highlight />
+                <ResultRow label="Estimated monthly PAYE" value={formatNaira(monthlyPAYE)} highlight />
+                <ResultRow label="Estimated net annual income" value={formatNaira(netAnnualIncome)} />
+              </ResultPanel>
+            )}
+            {mode === 'vat' && (
+              <ResultPanel title="VAT estimate">
+                <ResultRow label="Taxable value" value={formatNaira(taxableValue)} />
+                <ResultRow label="Output VAT (7.5%)" value={formatNaira(vatAmount)} />
+                <ResultRow label="Input VAT credit" value={formatNaira(toNumber(vat.inputVat))} />
+                <ResultRow label="Estimated VAT payable" value={formatNaira(vatPayable)} highlight />
+              </ResultPanel>
+            )}
+            {mode === 'company' && (
+              <ResultPanel title="Company tax estimate">
+                <ResultRow label="Company category" value={isSmallCompany ? 'Small company' : 'Other company'} />
+                <ResultRow label="CIT" value={formatNaira(cit)} />
+                <ResultRow label="Development levy (4%)" value={formatNaira(developmentLevy)} />
+                <ResultRow label="Estimated total tax" value={formatNaira(cit + developmentLevy)} highlight />
+              </ResultPanel>
+            )}
+
+            <p className="mt-5 text-xs leading-relaxed text-blue-200/75">
+              Educational estimate only; not tax or legal advice.
+            </p>
+            <button type="button" onClick={() => setShowResults(false)} className="mt-5 w-full rounded-xl border border-white/15 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10">
+              Back to calculator
+            </button>
+          </section>
+        </div>
+      )}
     </main>
   );
 }

@@ -25,10 +25,6 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [pathname]);
-
   const isTransparent = pathname === '/' && !isScrolled;
 
   const handleHomeClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -38,40 +34,13 @@ export default function Navbar() {
     }
   };
 
-  // Dropdown items are now just arrays of strings (informational text)
   const navItems = [
     { name: 'Home', href: '/', onClick: handleHomeClick },
-    { 
-      name: 'About', 
-      href: '/about',
-      dropdown: ['Mission', 'Vision', 'Socials']
-    },
-    { 
-      name: 'Services', 
-      href: '/services',
-      dropdown: [
-        'Educational Conferences', 
-        'Insight Hour & Broadcasts', 
-        'Tax Clarity Cards', 
-        'Community Learning Hubs', 
-        'CSR & Outreach'
-      ]
-    },
-    { 
-      name: 'Resources', 
-      href: '/resources',
-      dropdown: ['Statutes & Guidelines', 'IRS Website', 'Frequently Asked Questions']
-    },
-    { 
-      name: 'Calculator', 
-      href: '/calculator',
-      dropdown: ['Individual / PAYE', 'VAT', 'Company Tax']
-    },
-    { 
-      name: 'Contact', 
-      href: '/contact',
-      dropdown: ['Contact Details']
-    },
+    { name: 'About', href: '/about' },
+    { name: 'Services', href: '/services' },
+    { name: 'Resources', href: '/resources' },
+    { name: 'Calculator', href: '/calculator' },
+    { name: 'Contact', href: '/contact' },
   ];
 
   return (
@@ -103,48 +72,23 @@ export default function Navbar() {
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             return (
-              <div key={item.name} className="relative group">
-                <Link 
-                  href={item.href}
-                  onClick={item.onClick}
-                  className={`flex items-center px-4 py-2 rounded-full transition-all duration-300 transform active:scale-95 ${
-                    isActive 
-                      ? (!isTransparent 
-                          ? "bg-blue-900 text-white shadow-md font-extrabold" 
-                          : "bg-amber-400 text-slate-900 shadow-lg font-extrabold drop-shadow-[0_0_12px_rgba(251,191,36,0.8)]")
-                      : (!isTransparent 
-                          ? "text-slate-600 hover:text-blue-900 hover:bg-slate-100/60 font-medium" 
-                          : "text-white hover:text-white hover:bg-white/10 font-medium")
-                  }`}
-                >
-                  {item.name}
-                </Link>
-
-                {/* Desktop Dropdown Menu (True Liquid Glass, Non-Clickable Text) */}
-                {item.dropdown && (
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 pt-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 ease-out -translate-y-2 group-hover:translate-y-0 min-w-[240px] z-50">
-                    <div
-                      className="relative isolate overflow-hidden rounded-[22px] border border-white/45 shadow-[0_24px_60px_rgba(15,23,42,0.24),inset_0_1px_0_rgba(255,255,255,0.8)] bg-white/20 saturate-150"
-                      style={{
-                        background: 'linear-gradient(145deg, rgba(255,255,255,0.28), rgba(255,255,255,0.12) 48%, rgba(220,235,255,0.16))',
-                      }}
-                    >
-                      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(255,255,255,0.82),transparent_38%),linear-gradient(135deg,rgba(255,255,255,0.18),transparent_48%,rgba(255,255,255,0.08))]" />
-
-                      <div className="relative z-10 flex flex-col">
-                        {item.dropdown.map((dropText, idx) => (
-                          <div
-                            key={idx}
-                            className="relative z-10 px-5 py-3.5 text-sm font-bold tracking-wide text-slate-700/90 border-b border-slate-400/20 last:border-0 cursor-default"
-                          >
-                            {dropText}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <Link
+                key={item.name}
+                href={item.href}
+                onClick={item.onClick}
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex items-center px-4 py-2 rounded-full transition-all duration-300 transform active:scale-95 ${
+                  isActive
+                    ? (!isTransparent
+                        ? "bg-blue-900 text-white shadow-md font-extrabold"
+                        : "bg-amber-400 text-slate-900 shadow-lg font-extrabold drop-shadow-[0_0_12px_rgba(251,191,36,0.8)]")
+                    : (!isTransparent
+                        ? "text-slate-600 hover:text-blue-900 hover:bg-slate-100/60 font-medium"
+                        : "text-white hover:text-white hover:bg-white/10 font-medium")
+                }`}
+              >
+                {item.name}
+              </Link>
             );
           })}
         </div>
@@ -162,42 +106,28 @@ export default function Navbar() {
         
       </div>
 
-      {/* ==========================================
-          MOBILE DROPDOWN NAVIGATION LINKS
-          ========================================== */}
+      {/* Mobile navigation links */}
       {mobileMenuOpen && (
         <div className="md:hidden absolute top-20 left-0 w-full bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-xl py-6 px-6 flex flex-col gap-3 text-left animate-fade-in-up max-h-[80vh] overflow-y-auto">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             return (
-              <div key={item.name} className="flex flex-col">
-                <Link 
-                  href={item.href}
-                  onClick={item.onClick}
-                  className={`px-4 py-3 rounded-xl text-base transition-all duration-200 flex items-center justify-between ${
-                    isActive 
-                      ? "bg-blue-50 text-blue-900 font-extrabold border-l-4 border-blue-900 shadow-sm" 
-                      : "text-slate-700 font-bold hover:bg-slate-50 hover:text-blue-900"
-                  }`}
-                >
-                  <span>{item.name}</span>
-                  {isActive && <span className="w-2 h-2 rounded-full bg-blue-900"></span>}
-                </Link>
-                
-                {/* Mobile Sub-menu (Informational Text) */}
-                {item.dropdown && (
-                  <div className="flex flex-col pl-6 mt-1 mb-2 border-l-2 border-slate-200 ml-4 gap-1">
-                    {item.dropdown.map((dropText, idx) => (
-                      <span 
-                        key={idx} 
-                        className="py-2 text-sm font-medium text-slate-500 cursor-default"
-                      >
-                        {dropText}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
+              <Link
+                key={item.name}
+                href={item.href}
+                onClick={(event) => {
+                  item.onClick?.(event);
+                  setMobileMenuOpen(false);
+                }}
+                aria-current={isActive ? 'page' : undefined}
+                className={`px-4 py-3 rounded-xl text-base transition-all duration-200 ${
+                  isActive
+                    ? "bg-blue-50 text-blue-900 font-extrabold border-l-4 border-blue-900 shadow-sm"
+                    : "text-slate-700 font-bold hover:bg-slate-50 hover:text-blue-900"
+                }`}
+              >
+                {item.name}
+              </Link>
             );
           })}
         </div>
