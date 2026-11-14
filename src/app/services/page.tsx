@@ -15,16 +15,17 @@ export default function ServicesPage() {
       <section className="services-hero">
         <div className="content-width services-hero-inner">
           <div>
-            <p className="section-eyebrow">What we do</p>
-            <h1>Education that moves the conversation forward.</h1>
+            <p className="section-eyebrow">Core Activities</p>
+            <h1>Bridging the Knowledge Gap</h1>
           </div>
           <div className="services-hero-copy">
             <p>
-              TCC Educational Media brings tax learning into public life through
-              events, media, publications and community programmes.
+              Explore how TCC Educational Media delivers actionable tax
+              intelligence through high-impact media, interactive events, and
+              community-driven platforms.
             </p>
             <Link href="/about" className="text-link">
-              Learn about TCC <ArrowRight aria-hidden="true" size={16} />
+              About The Institution <ArrowRight aria-hidden="true" size={16} />
             </Link>
           </div>
         </div>
@@ -32,7 +33,7 @@ export default function ServicesPage() {
       <section className="services-content content-width">
         <div className="services-section-heading">
           <div>
-            <p className="section-eyebrow">Our activities</p>
+            <p className="section-eyebrow">Core Activities</p>
             <h2>Five connected ways to learn.</h2>
           </div>
           <p>

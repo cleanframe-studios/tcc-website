@@ -1,18 +1,20 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowDown, ArrowRight, BookOpen, Calculator, Radio } from "lucide-react";
+import { ArrowRight, BookOpen, Calculator, Radio } from "lucide-react";
 import AnniversarySection from "@/app/components/AnniversarySection";
+import AnimatedCounter from "@/app/components/AnimatedCounter";
+import HeroCursor from "@/app/components/HeroCursor";
+import HomeHeroBackground from "@/app/components/HomeHeroBackground";
 import InsightHourCarousel from "@/app/components/InsightHourCarousel";
 import ServicePillars from "@/app/components/ServicePillars";
 import SpeakerGallery from "@/app/components/SpeakerGallery";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "Tax Clinic Corner | Nigerian Tax Education",
+    absolute: "Tax Clinic Corner | Fiscal Intelligence & Policy Education",
   },
   description:
-    "Tax Clinic Corner advances Nigerian tax culture through educational media, tax policy research, capacity building, events and public learning.",
+    "Tax Clinic Corner advances Nigerian tax culture through clear public education, fiscal intelligence, resources, and professional discourse.",
 };
 
 const speakers = [
@@ -39,84 +41,78 @@ const speakers = [
 const quickLinks = [
   {
     number: "01",
-    title: "Tax Knowledge Centre",
-    description: "Acts, revenue portals and practical answers.",
+    title: "Resources",
+    description:
+      "Download verified statutory acts, federal government guidelines, and access official portals for all state internal revenue services across Nigeria.",
     href: "/resources",
-    label: "Browse tax resources",
+    label: "Resources",
     Icon: BookOpen,
   },
   {
     number: "02",
-    title: "Nigeria Tax Calculator",
-    description: "Explore estimates for personal tax, VAT and companies.",
+    title: "Calculator",
+    description: "Quick 2026 tax estimates for individuals and businesses.",
     href: "/calculator",
-    label: "Open the calculator",
+    label: "Calculator",
     Icon: Calculator,
   },
   {
     number: "03",
     title: "TCC Insight Hour",
-    description: "Learn through TCC's educational media sessions.",
+    description: "Explore our past educational sessions",
     href: "#insight-hour",
-    label: "Explore Insight Hour",
+    label: "TCC Insight Hour",
     Icon: Radio,
   },
 ];
 
 export default function Home() {
   return (
-    <main className="home-page">
-      <section className="home-hero" aria-labelledby="home-title">
-        <div className="home-hero-grid">
-          <div className="home-hero-copy">
-            <p className="home-eyebrow">
-              <span aria-hidden="true" />
-              TCC Educational Media Ltd
-            </p>
-            <h1 id="home-title">Tax knowledge for a changing Nigeria.</h1>
-            <p className="home-hero-description">
-              We make Nigerian tax policy clearer through educational media,
-              research, capacity building and public learning.
-            </p>
-            <div className="home-hero-actions">
-              <Link href="/resources" className="home-primary-action">
-                Explore the Knowledge Centre
-                <ArrowRight aria-hidden="true" size={18} />
-              </Link>
-              <a href="#insight-hour" className="home-secondary-action">
-                Explore Insight Hour
-              </a>
-            </div>
-            <p className="home-hero-note">
-              Educational media. Clear information. Nigerian context.
-            </p>
-          </div>
+    <main className="home-page relative min-h-screen">
+      <HeroCursor />
+      <HomeHeroBackground />
 
-          <div className="home-hero-visual">
-            <div className="home-hero-image">
-              <Image
-                src="/nrs.jpg"
-                alt="Modern institutional office building"
-                fill
-                priority
-                sizes="(max-width: 1023px) 100vw, 48vw"
-                className="object-cover"
-              />
-              <div className="home-hero-image-shade" />
-              <div className="home-hero-image-label">
-                <span>PUBLIC LEARNING</span>
-                <span>NIGERIAN TAX POLICY</span>
-              </div>
-            </div>
-            <div className="home-hero-caption">
-              <span className="home-caption-index">01 / TCC</span>
-              <span>Clarity begins with understanding.</span>
-            </div>
-            <a href="#quick-access" className="home-scroll-cue">
-              <span>Explore TCC</span>
-              <ArrowDown aria-hidden="true" size={16} />
-            </a>
-          </div>
+      <section
+        className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 pb-12 pt-7 text-center"
+        aria-labelledby="home-title"
+      >
+        <span className="shimmer-brand animate-fade-in-up mb-6 text-sm font-bold uppercase tracking-[0.2em] text-blue-300">
+          Tax Clinic Corner
+        </span>
+        <h1
+          id="home-title"
+          className="animate-fade-in-up animation-delay-200 mb-8 text-5xl font-extrabold tracking-tight text-white opacity-0 drop-shadow-2xl [animation-fill-mode:forwards] md:text-7xl"
+        >
+          Master Tax Compliance <br /> with Clarity.
+        </h1>
+        <p className="animate-fade-in-up animation-delay-400 mb-12 max-w-2xl text-lg leading-relaxed text-blue-50 opacity-0 drop-shadow-md [animation-fill-mode:forwards] md:text-xl">
+          Professional tax education and regulatory guidance designed for the
+          modern business landscape.
+        </p>
+        <div
+          className="animate-fade-in-up flex flex-col gap-6 opacity-0 [animation-fill-mode:forwards] sm:flex-row"
+          style={{ animationDelay: "0.6s" }}
+        >
+          <a
+            href="https://forms.gle/gVJT1HFsKJQW8dtc6"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="tcc-control btn-shine rounded-full bg-white px-10 py-4 text-center text-base font-bold text-blue-900 shadow-xl hover:bg-linear-to-r hover:from-blue-800 hover:to-blue-900 hover:text-white"
+          >
+            Join the Clinic
+          </a>
+          <Link
+            href="/about"
+            className="tcc-control btn-shine rounded-full border-2 border-white bg-transparent px-10 py-4 text-center text-base font-bold text-white hover:border-blue-200 hover:bg-white/15"
+          >
+            Learn More
+          </Link>
+          <a
+            href="#anniversary"
+            className="tcc-control rounded-full border border-amber-300/70 bg-white/10 px-8 py-4 text-center text-base font-bold text-white hover:bg-amber-300 hover:text-blue-950"
+          >
+            TCC @ 1
+          </a>
         </div>
       </section>
 
@@ -151,6 +147,20 @@ export default function Home() {
 
       <AnniversarySection />
 
+      <section className="home-about-section" aria-labelledby="home-about-title">
+        <div className="home-about-panel">
+          <h2 id="home-about-title">About The Institution</h2>
+          <p className="home-about-title">Defining Fiscal Intelligence</p>
+          <p>
+            Tax Clinic Corner is a national think-tank dedicated to the
+            modernization and simplification of the Nigerian tax landscape
+            through authoritative insights. We lead by the law, ensuring every
+            strategy provided is rooted in absolute fiscal compliance and
+            integrity.
+          </p>
+        </div>
+      </section>
+
       <section
         id="insight-hour"
         className="home-insight-section"
@@ -158,10 +168,9 @@ export default function Home() {
       >
         <div className="home-section-heading home-insight-heading">
           <div>
-            <p className="home-kicker">TCC educational media</p>
             <h2 id="insight-hour-title">TCC Insight Hour</h2>
             <p className="home-section-intro">
-              A curated look at TCC’s tax education sessions and conversations.
+              Explore our past educational sessions
             </p>
           </div>
           <span className="home-editorial-mark" aria-hidden="true">
@@ -177,13 +186,15 @@ export default function Home() {
 
       <section className="home-pillars-section" aria-labelledby="home-pillars-title">
         <div className="home-pillars-intro">
-          <p className="home-kicker">What we do</p>
-          <h2 id="home-pillars-title">Five ways we make tax clearer.</h2>
+          <p className="home-kicker">Core Activities</p>
+          <h2 id="home-pillars-title">Bridging the Knowledge Gap</h2>
           <p>
-            TCC works across education, media, research and community learning.
+            Explore how TCC Educational Media delivers actionable tax
+            intelligence through high-impact media, interactive events, and
+            community-driven platforms.
           </p>
           <Link href="/services" className="home-text-link">
-            Explore all five pillars <ArrowRight aria-hidden="true" size={16} />
+            Core Activities <ArrowRight aria-hidden="true" size={16} />
           </Link>
         </div>
         <ServicePillars compact />
@@ -191,19 +202,33 @@ export default function Home() {
 
       <section className="home-community-section" aria-labelledby="community-title">
         <div className="home-community-copy">
-          <p className="home-kicker">Learn with the community</p>
-          <h2 id="community-title">Tax clarity grows when we learn together.</h2>
+          <h2 id="community-title">The Elite Network</h2>
           <p>
-            Join TCC’s learning community for educational sessions, public
-            resources and discussion around Nigeria’s changing tax landscape.
+            Join our exclusive WhatsApp community. It is the premier space to
+            ask complex tax questions, network with industry professionals, and
+            stay instantly updated on regulatory shifts.
           </p>
+          <div className="home-community-counters">
+            <AnimatedCounter
+              end={15}
+              suffix="+"
+              label="High-Level Professionals"
+              duration={2000}
+            />
+            <AnimatedCounter
+              end={1000}
+              suffix="+"
+              label="Active Members"
+              duration={2500}
+            />
+          </div>
           <a
             href="https://forms.gle/gVJT1HFsKJQW8dtc6"
             target="_blank"
             rel="noopener noreferrer"
             className="home-community-action"
           >
-            Join the TCC community <ArrowRight aria-hidden="true" size={17} />
+            Apply to Join the Community <ArrowRight aria-hidden="true" size={17} />
           </a>
         </div>
         <div className="home-community-art" aria-hidden="true">

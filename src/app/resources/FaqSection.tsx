@@ -2,7 +2,14 @@
 
 import { isValidElement, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
-import { ChevronDown, ExternalLink, HelpCircle, MessageCircle } from 'lucide-react';
+import {
+  ChevronDown,
+  ExternalLink,
+  HelpCircle,
+  MessageCircle,
+  Search,
+  X,
+} from "lucide-react";
 
 type FaqItem = {
   question: string;
@@ -183,13 +190,10 @@ function normalizeText(value: string) {
   return value.trim().toLocaleLowerCase();
 }
 
-export default function FaqSection({
-  searchQuery = "",
-}: {
-  searchQuery?: string;
-}) {
+export default function FaqSection() {
+  const [searchQuery, setSearchQuery] = useState("");
   const [activeCategoryIndex, setActiveCategoryIndex] = useState(0);
-  const [openQuestion, setOpenQuestion] = useState('');
+  const [openQuestion, setOpenQuestion] = useState("");
   const pendingSearchFocus = useRef(false);
   const activeCategory = faqCategories[activeCategoryIndex];
   const normalizedQuery = normalizeText(searchQuery);
@@ -241,6 +245,35 @@ export default function FaqSection({
           </p>
         </div>
 
+        <div className="faq-search-field">
+          <label htmlFor="faq-search">Search frequently asked questions</label>
+          <div className="knowledge-search">
+            <Search aria-hidden="true" size={19} />
+            <input
+              id="faq-search"
+              type="search"
+              placeholder="Search a question or answer"
+              value={searchQuery}
+              onChange={(event) => {
+                setSearchQuery(event.target.value);
+                setOpenQuestion("");
+              }}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                aria-label="Clear FAQ search"
+                onClick={() => {
+                  setSearchQuery("");
+                  setOpenQuestion("");
+                }}
+              >
+                <X aria-hidden="true" size={18} />
+              </button>
+            )}
+          </div>
+        </div>
+
         {normalizedQuery && (
           <div className="faq-search-results" aria-live="polite">
             <div className="faq-search-results-heading">
@@ -285,29 +318,61 @@ export default function FaqSection({
           </div>
         )}
 
-        <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          className="faq-category-tabs"
+          role="tablist"
+          aria-orientation="horizontal"
+          aria-label="Frequently asked question categories"
+        >
           {faqCategories.map((category, index) => {
             const isActive = activeCategoryIndex === index;
             return (
               <button
                 key={category.label}
                 type="button"
-                aria-pressed={isActive}
+                role="tab"
+                id={`faq-category-${index}`}
+                aria-selected={isActive}
+                aria-controls="faq-category-panel"
+                tabIndex={isActive ? 0 : -1}
+                aria-label={category.title}
                 onClick={() => {
                   setActiveCategoryIndex(index);
                   setOpenQuestion('');
                 }}
-                className={`tcc-card-interactive tcc-card-reveal group min-h-24 rounded-2xl border p-5 text-left ${isActive ? 'border-blue-600 bg-linear-to-br from-blue-900 via-blue-800 to-blue-950 text-white shadow-[0_14px_36px_rgba(30,58,138,0.3)]' : 'border-slate-200 bg-white text-slate-900 shadow-sm hover:border-blue-300 hover:shadow-md'}`}
+                onKeyDown={(event) => {
+                  const tabs = Array.from(
+                    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>(
+                      '[role="tab"]',
+                    ) ?? [],
+                  );
+                  let nextIndex = index;
+                  if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+                  else if (event.key === "ArrowLeft")
+                    nextIndex = (index - 1 + tabs.length) % tabs.length;
+                  else if (event.key === "Home") nextIndex = 0;
+                  else if (event.key === "End") nextIndex = tabs.length - 1;
+                  else return;
+                  event.preventDefault();
+                  tabs[nextIndex]?.focus();
+                  setActiveCategoryIndex(nextIndex);
+                  setOpenQuestion("");
+                }}
+                className={`faq-category-tab ${isActive ? "is-active" : ""}`}
               >
-                <span className={`block text-[10px] font-extrabold uppercase tracking-[0.16em] ${isActive ? 'text-amber-300' : 'text-blue-700'}`}>{category.label}</span>
-                <span className="mt-2 block text-sm font-extrabold leading-snug">{category.title}</span>
-                <span className={`mt-2 block text-xs font-semibold ${isActive ? 'text-blue-100' : 'text-slate-400'}`}>{category.items.length} questions</span>
+                <span>{category.label.replace(/^\d+\s*\/\s*/, "")}</span>
+                <small>{category.items.length} questions</small>
               </button>
             );
           })}
         </div>
 
-        <div className="rounded-3xl border border-blue-200/70 bg-linear-to-br from-white via-blue-50/70 to-white p-3 shadow-[0_20px_60px_rgba(15,23,42,0.08)] sm:p-5">
+        <div
+          id="faq-category-panel"
+          role="tabpanel"
+          aria-labelledby={`faq-category-${activeCategoryIndex}`}
+          className="faq-category-panel"
+        >
           <div className="mb-4 flex flex-col gap-1 border-b border-blue-100 px-3 pb-5 sm:flex-row sm:items-end sm:justify-between sm:px-4">
             <div>
               <span className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700">{activeCategory.label}</span>
@@ -385,21 +450,8 @@ export default function FaqSection({
 
         <p className="knowledge-source-note">
           Educational information only. Tax treatment depends on the facts and
-          applicable law. These answers draw on the{" "}
-          <a href="/documents/NTA.pdf">Nigeria Tax Act 2025</a>,{" "}
-          <a href="/documents/NTAA.pdf">
-            Nigerian Tax Administration Act 2025
-          </a>
-          ,{" "}
-          <a href="/documents/NRS.pdf">
-            Nigeria Revenue Service Establishment Act 2025
-          </a>
-          ,{" "}
-          <a href="/documents/JTB.pdf">
-            Joint Revenue Board Establishment Act 2025
-          </a>{" "}
-          and public guidance. Review the primary sources or consult a qualified
-          tax professional about your specific position.
+          applicable law. Consult the official Acts, NRS, JRB or a qualified tax
+          professional for advice on your specific position.
         </p>
       </div>
     </section>

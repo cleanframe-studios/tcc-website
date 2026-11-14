@@ -12,42 +12,31 @@ const navItems = [
     name: "About",
     href: "/about",
     preview: {
-      title: "Institutional profile",
-      description: "Who we are, our mission and the public learning we support.",
+      title: "About The Institution",
+      description:
+        "Tax Clinic Corner is a national think-tank dedicated to the modernization and simplification of the Nigerian tax landscape through authoritative insights.",
     },
   },
   {
     name: "Services",
     href: "/services",
     preview: {
-      title: "Five educational pillars",
-      description: "Events, Insight Hour, publications, community and outreach.",
+      title: "Core Activities",
+      description:
+        "Explore how TCC Educational Media delivers actionable tax intelligence through high-impact media, interactive events, and community-driven platforms.",
     },
   },
   {
     name: "Resources",
     href: "/resources",
     preview: {
-      title: "TCC Knowledge Centre",
-      description: "Federal tax Acts, state revenue portals and practical FAQs.",
+      title: "Official Repository & Portals",
+      description:
+        "Download verified statutory acts, federal government guidelines, and access official portals for all state internal revenue services across Nigeria.",
     },
   },
-  {
-    name: "Calculator",
-    href: "/calculator",
-    preview: {
-      title: "Tax estimate tools",
-      description: "Educational estimates for personal tax, VAT and companies.",
-    },
-  },
-  {
-    name: "Contact",
-    href: "/contact",
-    preview: {
-      title: "Talk to the TCC team",
-      description: "Choose the published address for your enquiry.",
-    },
-  },
+  { name: "Calculator", href: "/calculator" },
+  { name: "Contact", href: "/contact" },
 ];
 
 export default function Navbar() {

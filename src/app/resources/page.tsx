@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowDownToLine,
   ArrowUpRight,
@@ -77,73 +77,88 @@ const stateIRS = [
 const searchableText = (value: string) => value.trim().toLocaleLowerCase();
 
 export default function ResourcesPage() {
-  const [query, setQuery] = useState("");
-  const normalizedQuery = searchableText(query);
+  const [documentQuery, setDocumentQuery] = useState("");
+  const [stateQuery, setStateQuery] = useState("");
+  const [activeSection, setActiveSection] = useState("tax-acts");
+  const normalizedDocumentQuery = searchableText(documentQuery);
+  const normalizedStateQuery = searchableText(stateQuery);
 
   const filteredDocuments = useMemo(
     () =>
       documents.filter((document) =>
         searchableText(`${document.code} ${document.name}`).includes(
-          normalizedQuery,
+          normalizedDocumentQuery,
         ),
       ),
-    [normalizedQuery],
+    [normalizedDocumentQuery],
   );
   const filteredStates = useMemo(
     () =>
       stateIRS.filter((item) =>
         searchableText(`${item.state} ${item.name} ${item.url}`).includes(
-          normalizedQuery,
+          normalizedStateQuery,
         ),
       ),
-    [normalizedQuery],
+    [normalizedStateQuery],
   );
+
+  useEffect(() => {
+    const sectionIds = ["tax-acts", "state-directory", "faq"];
+    const sections = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((section): section is HTMLElement => section !== null);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visibleSections = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (first, second) =>
+              first.boundingClientRect.top - second.boundingClientRect.top,
+          );
+        if (visibleSections[0]) setActiveSection(visibleSections[0].target.id);
+      },
+      { rootMargin: "-15% 0px -70% 0px" },
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <main className="knowledge-page">
       <section className="knowledge-hero">
         <div className="content-width knowledge-hero-inner">
           <div className="knowledge-hero-copy">
-            <p className="section-eyebrow">Tax Clinic Corner · Resources</p>
-            <h1>TCC Knowledge Centre</h1>
+            <p className="section-eyebrow">Official Repository &amp; Portals</p>
+            <h1>Statutes, Circulars &amp; State Revenue Directories.</h1>
             <p>
-              Find Nigeria&apos;s 2025 tax Acts, state revenue portals and
-              practical answers to common tax questions.
-            </p>
-          </div>
-          <div className="knowledge-search-wrap">
-            <label htmlFor="knowledge-search">Search the Knowledge Centre</label>
-            <div className="knowledge-search">
-              <Search aria-hidden="true" size={20} />
-              <input
-                id="knowledge-search"
-                type="search"
-                placeholder="Try “VAT”, “Lagos” or “NTA”…"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                aria-describedby="knowledge-search-hint"
-              />
-              {query && (
-                <button
-                  type="button"
-                  aria-label="Clear search"
-                  onClick={() => setQuery("")}
-                >
-                  <X aria-hidden="true" size={18} />
-                </button>
-              )}
-            </div>
-            <p id="knowledge-search-hint">
-              One search filters legislation and state portals, and finds
-              matching FAQs.
+              Download verified statutory acts, federal government guidelines,
+              and access official portals for all state internal revenue
+              services across Nigeria.
             </p>
           </div>
         </div>
         <nav className="knowledge-section-nav" aria-label="Knowledge Centre sections">
           <div className="content-width">
-            <a href="#tax-acts">Tax Acts</a>
-            <a href="#state-directory">State revenue portals</a>
-            <a href="#faq">Frequently asked questions</a>
+            <a
+              href="#tax-acts"
+              aria-current={activeSection === "tax-acts" ? "location" : undefined}
+            >
+              Statutes &amp; Guidelines
+            </a>
+            <a
+              href="#state-directory"
+              aria-current={
+                activeSection === "state-directory" ? "location" : undefined
+              }
+            >
+              State IRS &amp; FCT
+            </a>
+            <a
+              href="#faq"
+              aria-current={activeSection === "faq" ? "location" : undefined}
+            >
+              Frequently Asked Questions
+            </a>
           </div>
         </nav>
       </section>
@@ -156,30 +171,50 @@ export default function ResourcesPage() {
         <div className="knowledge-section-heading">
           <div>
             <p className="section-eyebrow">Primary legislation</p>
-            <h2 id="knowledge-documents-title">Nigeria&apos;s 2025 tax Acts.</h2>
+            <h2 id="knowledge-documents-title">Statutes &amp; Federal Guidelines</h2>
           </div>
           <span className="knowledge-result-count">
             {filteredDocuments.length} of {documents.length} documents
           </span>
         </div>
+        <div className="knowledge-search-wrap knowledge-search-wrap-inline">
+          <label htmlFor="documents-search">Search documents</label>
+          <div className="knowledge-search">
+            <Search aria-hidden="true" size={19} />
+            <input
+              id="documents-search"
+              type="search"
+              placeholder="Search Acts by title or abbreviation"
+              value={documentQuery}
+              onChange={(event) => setDocumentQuery(event.target.value)}
+            />
+            {documentQuery && (
+              <button
+                type="button"
+                aria-label="Clear document search"
+                onClick={() => setDocumentQuery("")}
+              >
+                <X aria-hidden="true" size={18} />
+              </button>
+            )}
+          </div>
+        </div>
         {filteredDocuments.length ? (
-          <div className="knowledge-document-grid">
+          <ul className="knowledge-document-grid">
             {filteredDocuments.map((document) => (
-              <article className="knowledge-document-card" key={document.code}>
-                <div className="knowledge-document-icon">
-                  <BookOpen aria-hidden="true" size={21} />
-                </div>
-                <span>{document.code}</span>
+              <li className="knowledge-document-card" key={document.code}>
+                <BookOpen className="knowledge-document-icon" aria-hidden="true" size={19} />
+                <span className="knowledge-document-code">{document.code}</span>
                 <h3>{document.name}</h3>
                 <a href={document.file} download>
                   Download PDF <ArrowDownToLine aria-hidden="true" size={16} />
                 </a>
-              </article>
+              </li>
             ))}
-          </div>
+          </ul>
         ) : (
           <p className="knowledge-empty">
-            No Acts match “{query}”. Try a different search term.
+            No documents match “{documentQuery}”. Try a different search term.
           </p>
         )}
       </section>
@@ -194,7 +229,7 @@ export default function ResourcesPage() {
             <div>
               <p className="section-eyebrow">Official portals</p>
               <h2 id="knowledge-directory-title">
-                State revenue directory.
+                State Internal Revenue Services (SIRS) &amp; FCT
               </h2>
             </div>
             <span className="knowledge-result-count">
@@ -205,6 +240,28 @@ export default function ResourcesPage() {
             Browse the 36 states and the Federal Capital Territory. Links open
             the published revenue service websites in a new tab.
           </p>
+          <div className="knowledge-search-wrap knowledge-search-wrap-inline">
+            <label htmlFor="state-search">Search State IRS &amp; FCT</label>
+            <div className="knowledge-search">
+              <Search aria-hidden="true" size={19} />
+              <input
+                id="state-search"
+                type="search"
+                placeholder="Search by state, service or website"
+                value={stateQuery}
+                onChange={(event) => setStateQuery(event.target.value)}
+              />
+              {stateQuery && (
+                <button
+                  type="button"
+                  aria-label="Clear State IRS search"
+                  onClick={() => setStateQuery("")}
+                >
+                  <X aria-hidden="true" size={18} />
+                </button>
+              )}
+            </div>
+          </div>
           {filteredStates.length ? (
             <ul className="knowledge-state-grid">
               {filteredStates.map((item) => (
@@ -232,14 +289,14 @@ export default function ResourcesPage() {
             </ul>
           ) : (
             <p className="knowledge-empty">
-              No state or FCT portal matches “{query}”. Try another search
+              No state or FCT portal matches “{stateQuery}”. Try another search
               term.
             </p>
           )}
         </div>
       </section>
 
-      <FaqSection searchQuery={query} />
+      <FaqSection />
     </main>
   );
 }

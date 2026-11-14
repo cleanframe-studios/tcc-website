@@ -11,14 +11,14 @@ export const metadata: Metadata = {
 const contacts = [
   {
     icon: Briefcase,
-    title: "Partnerships & institutional enquiries",
+    title: "Partnerships & Institutional Enquiries",
     email: "advisory@taxcliniccorner.com",
     description:
       "For institutional collaborations, event requests, media partnerships, and strategic engagement opportunities.",
   },
   {
     icon: GraduationCap,
-    title: "Education & community queries",
+    title: "Education & Community Queries",
     email: "info@taxcliniccorner.com",
     description:
       "For session information, public learning opportunities, educational resources, and general institutional enquiries.",
@@ -31,12 +31,12 @@ export default function ContactPage() {
       <section className="contact-hero">
         <div className="content-width contact-hero-inner">
           <div>
-            <p className="section-eyebrow">Get in touch</p>
-            <h1>Start a conversation with TCC.</h1>
+            <p className="section-eyebrow">Get In Touch</p>
+            <h1>Direct Access to Fiscal Intelligence.</h1>
           </div>
           <p>
-            Choose the inbox that best fits your enquiry. Email opens in your
-            mail application; this site does not collect or store a message.
+            Reach out to the TCC team. We use a digital-first process to route
+            each inquiry to the appropriate institutional contact.
           </p>
         </div>
       </section>

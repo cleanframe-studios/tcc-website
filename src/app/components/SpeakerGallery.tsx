@@ -31,21 +31,19 @@ export default function SpeakerGallery({ speakers }: { speakers: Speaker[] }) {
     >
       <div className="home-speakers-heading">
         <div>
-          <p className="home-kicker">People & perspectives</p>
-          <h2 id="speakers-title">Voices in the TCC conversation.</h2>
+          <h2 id="speakers-title">Our Distinguished Speakers</h2>
           <p>
-            Meet some of the educators and institutional contributors featured
-            in TCC sessions.
+            Industry leaders who have shared their expertise at TCC
           </p>
         </div>
         <label className="speaker-search">
           <Search aria-hidden="true" size={18} />
           <span className="sr-only">
-            Search speakers by name, title or organisation
+            Search speakers by name, title, or organization
           </span>
           <input
             type="search"
-            placeholder="Search the directory"
+            placeholder="Search speakers or roles..."
             value={searchQuery}
             onChange={(event) => {
               setSearchQuery(event.target.value);
@@ -66,7 +64,7 @@ export default function SpeakerGallery({ speakers }: { speakers: Speaker[] }) {
 
       {visibleSpeakers.length === 0 ? (
         <p className="speaker-empty-state" role="status">
-          No speakers match “{searchQuery}”.
+          No speakers found matching &quot;{searchQuery}&quot;.
         </p>
       ) : (
         <div className="speaker-grid" aria-live="polite">

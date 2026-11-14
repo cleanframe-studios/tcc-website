@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     template: "%s | Tax Clinic Corner",
   },
   description:
-    "Tax Clinic Corner makes Nigerian tax policy clearer through educational media, research, capacity building, events, and public learning.",
+    "A Nigerian digital media and tax policy education platform bridging the knowledge gap between regulatory authorities and the public.",
   keywords: "Tax Clinic Corner, TCC Educational Media, Nigeria Tax Act, tax policy education, fiscal literacy Nigeria",
 };
 
