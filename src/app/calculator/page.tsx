@@ -45,7 +45,7 @@ const calculateProgressiveTax = (chargeableIncome: number) => {
 function MoneyInput({ label, value, onChange }: { label: string; value: NumericInput; onChange: (value: NumericInput) => void }) {
   return (
     <label className="block">
-      <span className="block text-xs font-bold uppercase tracking-wider text-blue-200 mb-2">{label}</span>
+      <span className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">{label}</span>
       <div className="relative">
         <span className="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 font-bold">N</span>
         <input
@@ -56,7 +56,7 @@ function MoneyInput({ label, value, onChange }: { label: string; value: NumericI
             const rawValue = event.target.value.replace(/,/g, '');
             onChange(rawValue === '' ? '' : Math.max(0, Number(rawValue) || 0));
           }}
-          className="w-full pl-10 pr-4 py-3.5 bg-white/10 border border-white/20 rounded-2xl text-white font-bold focus:outline-none focus:border-amber-400 transition-colors"
+          className="w-full rounded-2xl border border-slate-300 bg-white py-3.5 pl-10 pr-4 font-bold text-slate-900 transition-colors focus:border-amber-500 focus:outline-none"
         />
       </div>
     </label>
@@ -92,7 +92,7 @@ function SelectInput({ label, value, options, onChange }: { label: string; value
 
   return (
     <div ref={containerRef} className="relative block">
-      <span id={labelId} className="block text-xs font-bold uppercase tracking-wider text-blue-200 mb-2">{label}</span>
+      <span id={labelId} className="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">{label}</span>
       <button
         ref={triggerRef}
         type="button"
@@ -111,7 +111,7 @@ function SelectInput({ label, value, options, onChange }: { label: string; value
             setIsOpen(false);
           }
         }}
-        className={`tcc-control flex w-full items-center justify-between gap-3 px-4 py-3.5 rounded-2xl border text-left font-bold text-white transition-all duration-200 ${isOpen ? 'border-amber-400 bg-blue-950 shadow-[0_0_0_3px_rgba(251,191,36,0.12)]' : 'border-white/20 bg-blue-950/80 hover:border-white/40'}`}
+        className={`tcc-control flex w-full items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-left font-bold text-slate-900 transition-all duration-200 ${isOpen ? 'border-amber-500 bg-white shadow-[0_0_0_3px_rgba(201,158,59,0.13)]' : 'border-slate-300 bg-white hover:border-slate-400'}`}
       >
         <span id={valueId}>{selectedOption?.[1]}</span>
         <ChevronDown className={`w-4 h-4 shrink-0 text-amber-300 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
@@ -318,8 +318,8 @@ export default function Calculator() {
   const developmentLevy = isSmallCompany ? 0 : toNumber(company.profit) * 0.04;
 
   return (
-    <main className="min-h-screen bg-transparent">
-      <section className="tcc-canvas border-b border-slate-200/60 px-6 pb-12 pt-32">
+    <main className="min-h-screen bg-white">
+      <section className="calculator-header tcc-canvas border-b border-slate-200/60 px-6 pb-12 pt-32">
         <div className="mx-auto max-w-4xl text-center">
           <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white/80 px-4 py-2 text-xs font-bold uppercase tracking-widest text-blue-800">
             <span className="h-2 w-2 rounded-full bg-emerald-500" /> Free · instant estimate
@@ -331,18 +331,25 @@ export default function Calculator() {
         </div>
       </section>
 
-      <section className="bg-linear-to-br from-blue-950 via-blue-900 to-slate-900 px-5 pb-36 pt-8 text-white sm:px-6 sm:py-14">
+      <section className="calculator-workspace bg-linear-to-br from-blue-950 via-blue-900 to-slate-900 px-5 pb-36 pt-8 text-white sm:px-6 sm:py-14">
         <div className="mx-auto max-w-6xl">
           <div className="mb-8">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-blue-200">Choose what you want to estimate</p>
-            <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-white/15 bg-white/10 p-1.5 sm:gap-2 sm:p-2" aria-label="Calculator type">
+            <p className="calculator-intro mb-3 text-xs font-bold uppercase tracking-[0.18em] text-blue-200">Choose what you want to estimate</p>
+            <div className="calculator-mode-switch grid grid-cols-3 gap-1.5 rounded-2xl border border-white/15 bg-white/10 p-1.5 sm:gap-2 sm:p-2" aria-label="Calculator type">
               {([['individual', 'Personal income tax'], ['vat', 'Value added tax'], ['company', 'Company tax']] as const).map(([value, label]) => (
                 <button
                   key={value}
                   type="button"
                   aria-pressed={mode === value}
                   aria-label={`${label} calculator`}
-                  onClick={() => setMode(value)}
+                  onClick={() => {
+                    setMode(value);
+                    window.history.replaceState(
+                      null,
+                      "",
+                      `${window.location.pathname}${window.location.search}#${value}`,
+                    );
+                  }}
                   className={`tcc-control rounded-xl px-1.5 py-3 text-xs font-bold leading-tight transition-all sm:px-4 sm:py-3.5 sm:text-sm ${mode === value ? 'bg-amber-400 text-blue-950 shadow-lg' : 'text-blue-100 hover:bg-white/10 hover:text-white'}`}
                 >
                   {value === 'individual' ? 'Personal' : value === 'vat' ? 'VAT' : 'Company'}
@@ -352,15 +359,15 @@ export default function Calculator() {
           </div>
 
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-blue-100">Enter figures for an estimate.</p>
-            <button type="button" onClick={resetCurrentCalculator} className="tcc-control inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-bold text-blue-100 transition-colors hover:border-amber-300 hover:text-white">
+            <p className="calculator-intro text-sm text-blue-100">Enter figures for an estimate.</p>
+            <button type="button" onClick={resetCurrentCalculator} className="calculator-reset tcc-control inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-bold text-blue-100 transition-colors hover:border-amber-300 hover:text-white">
               <RotateCcw className="h-3.5 w-3.5" /> Reset values
             </button>
           </div>
 
           {mode === 'individual' && (
-            <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-12">
-              <div className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-xl backdrop-blur-md sm:p-7 md:col-span-7">
+            <div className="calculator-mode-enter grid grid-cols-1 items-start gap-5 md:grid-cols-12">
+              <div className="calculator-input-card rounded-3xl border border-white/15 bg-white/10 p-5 shadow-xl backdrop-blur-md sm:p-7 md:col-span-7">
                 <h2 className="mb-2 flex items-center gap-2 text-xl font-extrabold"><CalcIcon className="h-5 w-5 text-amber-400" /> Your employment income</h2>
                 <p className="mb-5 text-sm leading-relaxed text-blue-100/75">Enter monthly salary and allowances.</p>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -369,7 +376,7 @@ export default function Calculator() {
                   <MoneyInput label="Transport allowance · monthly" value={individual.transportAllowance} onChange={(value) => updateIndividual('transportAllowance', value)} />
                   <MoneyInput label="Other allowances · monthly" value={individual.otherAllowances} onChange={(value) => updateIndividual('otherAllowances', value)} />
                 </div>
-                <button type="button" aria-expanded={showAdvancedIndividualInputs} aria-controls="advanced-individual-inputs" onClick={() => setShowAdvancedIndividualInputs((current) => !current)} className="tcc-control mt-6 flex w-full items-center justify-between rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-left text-sm font-bold text-blue-100 transition-colors hover:border-amber-400/60 hover:text-white">
+                <button type="button" aria-expanded={showAdvancedIndividualInputs} aria-controls="advanced-individual-inputs" onClick={() => setShowAdvancedIndividualInputs((current) => !current)} className="calculator-disclosure-trigger tcc-control mt-6 flex w-full items-center justify-between rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-left text-sm font-bold text-blue-100 transition-colors hover:border-amber-400/60 hover:text-white">
                   <span>{showAdvancedIndividualInputs ? 'Hide optional income and deductions' : 'Add optional income and deductions'}</span>
                   <ChevronDown className={`h-4 w-4 text-amber-300 transition-transform duration-200 ${showAdvancedIndividualInputs ? 'rotate-180' : ''}`} />
                 </button>
@@ -381,7 +388,7 @@ export default function Calculator() {
                   className="calculator-disclosure"
                 >
                   <div className="calculator-disclosure-inner">
-                    <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="calculator-input-grid mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <MoneyInput label="Bonus · monthly" value={individual.bonus} onChange={(value) => updateIndividual('bonus', value)} />
                     <MoneyInput label="Commission · monthly" value={individual.commission} onChange={(value) => updateIndividual('commission', value)} />
                     <MoneyInput label="Other employment income · monthly" value={individual.otherEmploymentIncome} onChange={(value) => updateIndividual('otherEmploymentIncome', value)} />
@@ -394,7 +401,7 @@ export default function Calculator() {
                     </div>
                   </div>
                 </div>
-                <div className="mt-6 flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-xs leading-relaxed text-blue-100">
+                <div className="calculator-note mt-6 flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-xs leading-relaxed text-blue-100">
                   <ShieldCheck className="h-5 w-5 shrink-0 text-amber-400" />
                   <p>Minimum-wage threshold: {formatNaira(legalParameters.minimumWageMonthly)} monthly. Rent relief is capped at {formatNaira(legalParameters.rentReliefCap)}.</p>
                 </div>
@@ -413,8 +420,8 @@ export default function Calculator() {
           )}
 
           {mode === 'vat' && (
-            <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-12">
-              <div className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-xl backdrop-blur-md sm:p-7 md:col-span-7">
+            <div className="calculator-mode-enter grid grid-cols-1 items-start gap-5 md:grid-cols-12">
+              <div className="calculator-input-card rounded-3xl border border-white/15 bg-white/10 p-5 shadow-xl backdrop-blur-md sm:p-7 md:col-span-7">
                 <h2 className="mb-2 flex items-center gap-2 text-xl font-extrabold"><CalcIcon className="h-5 w-5 text-amber-400" /> Enter transaction details</h2>
                 <p className="mb-5 text-sm leading-relaxed text-blue-100/75">Enter the amount and choose the VAT treatment.</p>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -436,8 +443,8 @@ export default function Calculator() {
           )}
 
           {mode === 'company' && (
-            <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-12">
-              <div className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-xl backdrop-blur-md sm:p-7 md:col-span-7">
+            <div className="calculator-mode-enter grid grid-cols-1 items-start gap-5 md:grid-cols-12">
+              <div className="calculator-input-card rounded-3xl border border-white/15 bg-white/10 p-5 shadow-xl backdrop-blur-md sm:p-7 md:col-span-7">
                 <h2 className="mb-2 flex items-center gap-2 text-xl font-extrabold"><CalcIcon className="h-5 w-5 text-amber-400" /> Enter company figures</h2>
                 <p className="mb-5 text-sm leading-relaxed text-blue-100/75">Enter annual turnover, profit, and fixed assets.</p>
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -445,7 +452,7 @@ export default function Calculator() {
                   <MoneyInput label="Assessable / chargeable profit" value={company.profit} onChange={(value) => setCompany((current) => ({ ...current, profit: value }))} />
                   <MoneyInput label="Total fixed assets" value={company.fixedAssets} onChange={(value) => setCompany((current) => ({ ...current, fixedAssets: value }))} />
                 </div>
-                <p className="mt-5 rounded-2xl border border-white/10 bg-white/5 p-4 text-xs leading-relaxed text-blue-100">Small company: turnover up to N100m and assets up to N250m.</p>
+                <p className="calculator-note mt-5 rounded-2xl border border-white/10 bg-white/5 p-4 text-xs leading-relaxed text-blue-100">Small company: turnover up to N100m and assets up to N250m.</p>
               </div>
               <div className="hidden md:col-span-5 md:block">
                 <ResultPanel title="Company tax estimate">
@@ -458,13 +465,13 @@ export default function Calculator() {
             </div>
           )}
 
-          <p className="mt-6 text-xs leading-relaxed text-blue-200/70">
+          <p className="calculator-disclaimer mt-6 text-xs leading-relaxed text-blue-200/70">
             Educational estimate only; not tax or legal advice.
           </p>
         </div>
       </section>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-blue-950/95 p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur-xl md:hidden">
+      <div className="calculator-mobile-action fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-blue-950/95 p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur-xl md:hidden">
         <button ref={calculateButtonRef} type="button" onClick={() => setResultsModalState('open')} className="tcc-control flex w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3.5 text-base font-extrabold text-blue-950 shadow-lg transition-colors active:bg-amber-300">
           <CalcIcon className="h-5 w-5" /> Calculate estimate
         </button>

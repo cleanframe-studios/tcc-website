@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Tax Resources",
+  title: "TCC Knowledge Centre",
   description:
-    "Browse Nigerian tax legislation, federal guidance, state revenue portals, and clear answers to common tax questions.",
+    "Browse Nigeria's 2025 tax Acts, state revenue portals, and practical answers to common tax questions.",
 };
 
 export default function ResourcesLayout({

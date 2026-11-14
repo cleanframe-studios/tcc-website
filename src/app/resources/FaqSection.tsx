@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from 'react';
+import { isValidElement, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { ChevronDown, ExternalLink, HelpCircle, MessageCircle } from 'lucide-react';
 
 type FaqItem = {
@@ -165,24 +166,124 @@ const faqCategories: FaqCategory[] = [
   }
 ];
 
-export default function FaqSection() {
+function getAnswerText(answer: ReactNode): string {
+  if (typeof answer === "string" || typeof answer === "number") {
+    return String(answer);
+  }
+  if (Array.isArray(answer)) {
+    return answer.map(getAnswerText).join(" ");
+  }
+  if (isValidElement<{ children?: ReactNode }>(answer)) {
+    return getAnswerText(answer.props.children);
+  }
+  return "";
+}
+
+function normalizeText(value: string) {
+  return value.trim().toLocaleLowerCase();
+}
+
+export default function FaqSection({
+  searchQuery = "",
+}: {
+  searchQuery?: string;
+}) {
   const [activeCategoryIndex, setActiveCategoryIndex] = useState(0);
   const [openQuestion, setOpenQuestion] = useState('');
+  const pendingSearchFocus = useRef(false);
   const activeCategory = faqCategories[activeCategoryIndex];
+  const normalizedQuery = normalizeText(searchQuery);
+  const searchResults = normalizedQuery
+    ? faqCategories.flatMap((category, categoryIndex) =>
+        category.items.flatMap((item, itemIndex) =>
+          normalizeText(`${item.question} ${getAnswerText(item.answer)}`).includes(
+            normalizedQuery,
+          )
+            ? [{ category, categoryIndex, item, itemIndex }]
+            : [],
+        ),
+      )
+    : [];
+  const visibleItems = normalizedQuery
+    ? activeCategory.items.filter((item) =>
+        normalizeText(`${item.question} ${getAnswerText(item.answer)}`).includes(
+          normalizedQuery,
+        ),
+      )
+    : activeCategory.items;
+
+  useEffect(() => {
+    if (!pendingSearchFocus.current || !openQuestion) return;
+    pendingSearchFocus.current = false;
+    const trigger = document.getElementById(`${openQuestion}-trigger`);
+    trigger?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "center",
+    });
+    trigger?.focus({ preventScroll: true });
+  }, [activeCategoryIndex, openQuestion]);
 
   return (
-    <section className="border-t border-slate-200 bg-slate-50 px-4 py-20 sm:px-6 sm:py-24">
-      <div className="mx-auto max-w-5xl">
+    <section id="faq" className="knowledge-faq">
+      <div className="content-width">
         <div className="mb-12 max-w-3xl">
-          <span className="mb-4 block text-xs font-bold uppercase tracking-[0.2em] text-blue-700">Tax clarity, one question at a time</span>
+          <span className="section-eyebrow">Tax clarity, one question at a time</span>
           <h2 className="mb-5 flex items-center gap-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
             <HelpCircle className="h-8 w-8 shrink-0 text-amber-500" />
             Frequently Asked Questions
           </h2>
           <p className="leading-relaxed text-slate-600">
-            Clear, public-facing answers to common questions about Nigeria&apos;s 2025 tax Acts and the 2026 transition. Select a question to read the answer.
+            Clear, public-facing answers to common questions about Nigeria&apos;s
+            2025 tax Acts and the 2026 transition. Select a question to read the
+            answer.
           </p>
         </div>
+
+        {normalizedQuery && (
+          <div className="faq-search-results" aria-live="polite">
+            <div className="faq-search-results-heading">
+              <div>
+                <span className="section-eyebrow">Search results</span>
+                <h3>
+                  {searchResults.length
+                    ? `${searchResults.length} matching ${searchResults.length === 1 ? "question" : "questions"}`
+                    : "No matching questions"}
+                </h3>
+              </div>
+              <span>“{searchQuery}”</span>
+            </div>
+            {searchResults.length ? (
+              <ul>
+                {searchResults.map(
+                  ({ category, categoryIndex, item, itemIndex }) => (
+                    <li key={`${categoryIndex}-${itemIndex}`}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          pendingSearchFocus.current = true;
+                          setActiveCategoryIndex(categoryIndex);
+                          setOpenQuestion(
+                            `faq-question-${categoryIndex}-${itemIndex}`,
+                          );
+                        }}
+                      >
+                        <span>{item.question}</span>
+                        <small>{category.title}</small>
+                      </button>
+                    </li>
+                  ),
+                )}
+              </ul>
+            ) : (
+              <p>
+                Try another term, or browse the topics below to find a relevant
+                answer.
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {faqCategories.map((category, index) => {
@@ -212,44 +313,56 @@ export default function FaqSection() {
               <span className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700">{activeCategory.label}</span>
               <h3 className="mt-1 text-xl font-extrabold text-slate-900">{activeCategory.title}</h3>
             </div>
-            <span className="text-xs font-semibold text-slate-400">Select a question</span>
+            <span className="text-xs font-semibold text-slate-500">
+              {normalizedQuery
+                ? `${visibleItems.length} match${visibleItems.length === 1 ? "" : "es"} in this topic`
+                : "Select a question"}
+            </span>
           </div>
 
           <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
-            {activeCategory.items.map((item, itemIndex) => {
-              const questionId = `faq-question-${activeCategoryIndex}-${itemIndex}`;
-              const isOpen = openQuestion === questionId;
-              return (
-                <div key={item.question} className="border-b border-slate-200 last:border-b-0">
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    id={`${questionId}-trigger`}
-                    aria-controls={`${questionId}-answer`}
-                    onClick={() => setOpenQuestion(isOpen ? '' : questionId)}
-                    className={`flex w-full items-center justify-between gap-5 px-5 py-5 text-left transition-colors sm:px-6 ${isOpen ? 'bg-blue-50/80' : 'hover:bg-blue-50/50'}`}
-                  >
-                    <span className="font-bold leading-relaxed text-slate-900">{item.question}</span>
-                    <ChevronDown className={`h-5 w-5 shrink-0 text-blue-700 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
-                  </button>
-                  <div
-                    id={`${questionId}-answer`}
-                    role="region"
-                    aria-labelledby={`${questionId}-trigger`}
-                    aria-hidden={!isOpen}
-                    inert={!isOpen}
-                    data-open={isOpen}
-                    className="faq-answer-panel"
-                  >
-                    <div className="faq-answer-inner">
-                      <div className="border-t border-blue-100 bg-blue-50/35 px-5 pb-7 pt-5 text-sm leading-7 text-slate-600 sm:px-6">
-                      {item.answer}
+            {visibleItems.length ? (
+              visibleItems.map((item) => {
+                const itemIndex = activeCategory.items.indexOf(item);
+                const questionId = `faq-question-${activeCategoryIndex}-${itemIndex}`;
+                const isOpen = openQuestion === questionId;
+                return (
+                  <div key={item.question} className="border-b border-slate-200 last:border-b-0">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      id={`${questionId}-trigger`}
+                      aria-controls={`${questionId}-answer`}
+                      onClick={() => setOpenQuestion(isOpen ? '' : questionId)}
+                      className={`flex w-full items-center justify-between gap-5 px-5 py-5 text-left transition-colors sm:px-6 ${isOpen ? 'bg-blue-50/80' : 'hover:bg-blue-50/50'}`}
+                    >
+                      <span className="font-bold leading-relaxed text-slate-900">{item.question}</span>
+                      <ChevronDown className={`h-5 w-5 shrink-0 text-blue-700 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
+                    </button>
+                    <div
+                      id={`${questionId}-answer`}
+                      role="region"
+                      aria-labelledby={`${questionId}-trigger`}
+                      aria-hidden={!isOpen}
+                      inert={!isOpen}
+                      data-open={isOpen}
+                      className="faq-answer-panel"
+                    >
+                      <div className="faq-answer-inner">
+                        <div className="border-t border-blue-100 bg-blue-50/35 px-5 pb-7 pt-5 text-sm leading-7 text-slate-600 sm:px-6">
+                          {item.answer}
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })
+            ) : (
+              <p className="px-5 py-8 text-sm text-slate-500">
+                No questions in this topic match “{searchQuery}”. Choose a
+                matching result above or select another topic.
+              </p>
+            )}
           </div>
         </div>
 
@@ -270,8 +383,23 @@ export default function FaqSection() {
           </a>
         </div>
 
-        <p className="mt-8 text-center text-xs leading-relaxed text-slate-400">
-          Educational information only. Tax treatment depends on the facts and applicable law. Consult the official Acts, NRS, JRB or a qualified tax professional for advice on your specific position.
+        <p className="knowledge-source-note">
+          Educational information only. Tax treatment depends on the facts and
+          applicable law. These answers draw on the{" "}
+          <a href="/documents/NTA.pdf">Nigeria Tax Act 2025</a>,{" "}
+          <a href="/documents/NTAA.pdf">
+            Nigerian Tax Administration Act 2025
+          </a>
+          ,{" "}
+          <a href="/documents/NRS.pdf">
+            Nigeria Revenue Service Establishment Act 2025
+          </a>
+          ,{" "}
+          <a href="/documents/JTB.pdf">
+            Joint Revenue Board Establishment Act 2025
+          </a>{" "}
+          and public guidance. Review the primary sources or consult a qualified
+          tax professional about your specific position.
         </p>
       </div>
     </section>
