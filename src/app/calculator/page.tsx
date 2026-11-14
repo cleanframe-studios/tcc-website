@@ -423,14 +423,14 @@ export default function Calculator() {
                   <SelectInput label="Price display" value={vat.pricing} options={[['exclusive', 'Amount before VAT'], ['inclusive', 'Amount already includes VAT']]} onChange={(value) => setVat((current) => ({ ...current, pricing: value }))} />
                   <SelectInput label="Supply category" value={vat.supply} options={[['taxable', 'Taxable supply'], ['zero-rated', 'Zero-rated supply'], ['exempt', 'Exempt supply']]} onChange={(value) => setVat((current) => ({ ...current, supply: value }))} />
                 </div>
-                <div className="hidden md:col-span-5 md:block">
-                  <ResultPanel title="VAT estimate">
-                    <ResultRow label="Taxable value" value={formatNaira(taxableValue)} />
-                    <ResultRow label="Output VAT (7.5%)" value={formatNaira(vatAmount)} />
-                    <ResultRow label="Input VAT credit" value={formatNaira(toNumber(vat.inputVat))} />
-                    <ResultRow label="Estimated VAT payable" value={formatNaira(vatPayable)} highlight />
-                  </ResultPanel>
-                </div>
+              </div>
+              <div className="hidden md:col-span-5 md:block">
+                <ResultPanel title="VAT estimate">
+                  <ResultRow label="Taxable value" value={formatNaira(taxableValue)} />
+                  <ResultRow label="Output VAT (7.5%)" value={formatNaira(vatAmount)} />
+                  <ResultRow label="Input VAT credit" value={formatNaira(toNumber(vat.inputVat))} />
+                  <ResultRow label="Estimated VAT payable" value={formatNaira(vatPayable)} highlight />
+                </ResultPanel>
               </div>
             </div>
           )}
