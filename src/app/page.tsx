@@ -1,70 +1,21 @@
-"use client";
-
-import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import Image from 'next/image'; // <--- Add this import here
+import Image from "next/image";
+import type { Metadata } from "next";
 import HeroCursor from '@/app/components/HeroCursor';
-import { Search } from 'lucide-react';
+import AnniversarySection from '@/app/components/AnniversarySection';
+import AnimatedCounter from '@/app/components/AnimatedCounter';
+import HomeHeroBackground from '@/app/components/HomeHeroBackground';
+import SpeakerGallery from '@/app/components/SpeakerGallery';
 
-function AnimatedCounter({ end, suffix = "", duration = 2000, label }: { end: number, suffix?: string, duration?: number, label: string }) {
-  const [count, setCount] = useState(0);
-  const [isVisible, setIsVisible] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) setIsVisible(true);
-      },
-      { threshold: 0.5 }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!isVisible) return;
-    let startTimestamp: number | null = null;
-    const step = (timestamp: number) => {
-      if (!startTimestamp) startTimestamp = timestamp;
-      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
-      const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-      setCount(Math.floor(easeProgress * end));
-      if (progress < 1) window.requestAnimationFrame(step);
-    };
-    window.requestAnimationFrame(step);
-  }, [isVisible, end, duration]);
-
-  return (
-    <div ref={ref} className="flex flex-col items-center">
-      <div className="text-5xl md:text-6xl font-extrabold text-amber-400 drop-shadow-[0_0_15px_rgba(251,191,36,0.5)] mb-2">
-        {count.toLocaleString()}{suffix}
-      </div>
-      <div className="text-xs sm:text-sm font-bold text-blue-100 uppercase tracking-widest text-center">
-        {label}
-      </div>
-    </div>
-  );
-}
+export const metadata: Metadata = {
+  title: {
+    absolute: "Tax Clinic Corner | Fiscal Intelligence & Policy Education",
+  },
+  description:
+    "Tax Clinic Corner advances Nigerian tax culture through clear public education, fiscal intelligence, resources, and professional discourse.",
+};
 
 export default function Home() {
-  const [bgState, setBgState] = useState<'video' | 'image'>('video');
-  const [searchQuery, setSearchQuery] = useState('');
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    if (bgState === 'image') {
-      const timer = setTimeout(() => {
-        setBgState('video');
-        if (videoRef.current) {
-          videoRef.current.currentTime = 0;
-          videoRef.current.play();
-        }
-      }, 10000);
-      return () => clearTimeout(timer);
-    }
-  }, [bgState]);
-
   const flyers = [
     "/flyers/TIH0.png", "/flyers/TIH1.png", "/flyers/TIH2.png", "/flyers/TIH3.png", 
     "/flyers/TIH4.png", "/flyers/TIH5.png", "/flyers/TIH6.png", "/flyers/TIH7.png", 
@@ -92,45 +43,11 @@ export default function Home() {
     { name: "Dr. Oladeji Akinyele", title: "CEO", role: "CSDC Consulting Nigeria", image: "/speakers/18.png" }
   ];
 
-  const filteredSpeakers = speakers.filter(speaker =>
-    speaker.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    speaker.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    speaker.role.toLowerCase().includes(searchQuery.toLowerCase())
-  );
-
   return (
     <main className="relative min-h-screen bg-transparent">
       
       <HeroCursor />
-
-      {/* 1. FIXED PARALLAX CROSS-FADING BACKGROUND */}
-      <div className="fixed top-0 left-0 w-full h-screen -z-10 bg-blue-950">
-        
-        {/* The Optimized Next.js Image */}
-        <Image 
-          src="/nrs.jpg" 
-          alt="Tax Clinic Background" 
-          fill
-          priority
-          className={`absolute top-0 left-0 object-cover transition-opacity duration-1000 ease-in-out ${bgState === 'image' ? 'opacity-60' : 'opacity-0'}`}
-        />
-        
-        {/* The Optimized Video with preload="metadata" */}
-        <video
-          ref={videoRef}
-          autoPlay
-          muted
-          playsInline
-          preload="metadata"
-          onEnded={() => setBgState('image')}
-          className={`absolute top-0 left-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${bgState === 'video' ? 'opacity-60' : 'opacity-0'}`}
-        >
-          <source src="/tcc-bg.mp4" type="video/mp4" />
-          Your browser does not support the video tag.
-        </video>
-        
-        <div className="absolute inset-0 bg-slate-900/70"></div>
-      </div>
+      <HomeHeroBackground />
 
       {/* HERO SECTION */}
       <div className="flex flex-col items-center justify-center min-h-screen px-6 text-center relative z-10 pt-7 pb-12">
@@ -148,21 +65,29 @@ export default function Home() {
             href="https://forms.gle/gVJT1HFsKJQW8dtc6"
             target="_blank"
             rel="noopener noreferrer"
-            className="px-10 py-4 bg-white text-blue-900 text-base font-bold rounded-full transition-all duration-300 transform hover:scale-105 active:scale-95 hover:bg-linear-to-r hover:from-blue-800 hover:to-blue-900 hover:text-white text-center shadow-xl btn-shine"
+            className="tcc-control px-10 py-4 bg-white text-blue-900 text-base font-bold rounded-full hover:bg-linear-to-r hover:from-blue-800 hover:to-blue-900 hover:text-white text-center shadow-xl btn-shine"
           >
             Join the Clinic
           </a>
           <Link 
             href="/about"
-            className="px-10 py-4 bg-transparent border-2 border-white text-white text-base font-bold rounded-full transition-all duration-300 transform hover:scale-105 active:scale-95 hover:bg-white/15 hover:border-blue-200 text-center btn-shine"
+            className="tcc-control px-10 py-4 bg-transparent border-2 border-white text-white text-base font-bold rounded-full hover:bg-white/15 hover:border-blue-200 text-center btn-shine"
           >
             Learn More
           </Link>
+          <a
+            href="#anniversary"
+            className="tcc-control px-8 py-4 bg-white/10 border border-amber-300/70 text-white text-base font-bold rounded-full hover:bg-amber-300 hover:text-blue-950 text-center"
+          >
+            TCC @ 1
+          </a>
         </div>
       </div>
 
       {/* SCROLLING CONTENT */}
       <div className="relative z-20 shadow-[0_-20px_50px_rgba(0,0,0,0.25)]">
+
+        <AnniversarySection />
         
         <section className="py-24 px-6 tcc-canvas border-b border-slate-200/60">
           <div className="max-w-4xl mx-auto scroll-fade">
@@ -196,66 +121,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* DISTINGUISHED SPEAKERS SECTION - NON-LOOPING GALLERY WITH SEARCH */}
-        <section className="py-20 tcc-canvas border-b border-slate-200/60">
-          <div className="max-w-6xl mx-auto px-6 mb-12 flex flex-col md:flex-row items-center justify-between gap-6 scroll-fade">
-            <div>
-              <h2 className="text-2xl md:text-3xl font-extrabold text-slate-900">Our Distinguished Speakers</h2>
-              <p className="text-slate-500 mt-1">Industry leaders who have shared their expertise at TCC</p>
-            </div>
-            
-            {/* Search Filter Bar */}
-            <div className="relative w-full md:w-80">
-              <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                <Search className="w-4 h-4" />
-              </span>
-              <input 
-                type="text"
-                placeholder="Search speakers or roles..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-full text-sm text-slate-800 placeholder-slate-400 shadow-sm focus:outline-none focus:border-blue-700 transition-colors"
-              />
-            </div>
-          </div>
-          
-          {/* Non-Looping Horizontal Scroll Gallery with Fused Rectangular Cards */}
-          <div className="max-w-6xl mx-auto px-6">
-            {filteredSpeakers.length === 0 ? (
-              <div className="text-center py-16 text-slate-500 font-medium">
-                No speakers found matching &quot;{searchQuery}&quot;.
-              </div>
-            ) : (
-              <div className="flex gap-6 overflow-x-auto pb-6 pt-2 scroll-smooth scrollbar-thin">
-                {filteredSpeakers.map((speaker, index) => (
-                  <div 
-                    key={`${speaker.name}-${index}`} 
-                    className="w-72 shrink-0 bg-white rounded-2xl border border-slate-200/80 shadow-md overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-                  >
-                    {/* Rectangular Image Box */}
-                    <div className="w-full h-72 bg-slate-100 overflow-hidden relative">
-                      <Image src={speaker.image} alt={speaker.name} fill sizes="288px" className="object-cover" />
-                    </div>
-                    {/* Fused Name & Title Box */}
-                    <div className="p-5 bg-white flex flex-col justify-between grow text-center">
-                      <h3 className="text-base font-extrabold text-slate-900 leading-snug">
-                        {speaker.name}
-                      </h3>
-                      <div className="mt-2">
-                        <p className="text-xs font-bold text-blue-700 uppercase tracking-wider">
-                          {speaker.title}
-                        </p>
-                        <p className="text-xs font-medium text-slate-500 mt-0.5">
-                          {speaker.role}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
+        <SpeakerGallery speakers={speakers} />
 
         {/* ELITE NETWORK SECTION */}
         <section className="py-24 px-6 bg-linear-to-br from-blue-950 via-blue-900 to-slate-900 animate-moving-gradient text-white text-center">
@@ -279,7 +145,7 @@ export default function Home() {
               href="https://forms.gle/gVJT1HFsKJQW8dtc6"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-block px-10 py-5 bg-white text-blue-900 font-bold rounded-full transition-all duration-300 transform hover:scale-105 active:scale-95 hover:bg-blue-50 shadow-xl btn-shine"
+              className="tcc-control inline-block px-10 py-5 bg-white text-blue-900 font-bold rounded-full hover:bg-blue-50 shadow-xl btn-shine"
             >
               Apply to Join the Community
             </a>

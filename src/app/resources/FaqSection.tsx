@@ -196,7 +196,7 @@ export default function FaqSection() {
                   setActiveCategoryIndex(index);
                   setOpenQuestion('');
                 }}
-                className={`group min-h-24 rounded-2xl border p-5 text-left transition-all duration-300 ${isActive ? 'border-blue-600 bg-linear-to-br from-blue-900 via-blue-800 to-blue-950 text-white shadow-[0_14px_36px_rgba(30,58,138,0.3)]' : 'border-slate-200 bg-white text-slate-900 shadow-sm hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md'}`}
+                className={`tcc-card-interactive tcc-card-reveal group min-h-24 rounded-2xl border p-5 text-left ${isActive ? 'border-blue-600 bg-linear-to-br from-blue-900 via-blue-800 to-blue-950 text-white shadow-[0_14px_36px_rgba(30,58,138,0.3)]' : 'border-slate-200 bg-white text-slate-900 shadow-sm hover:border-blue-300 hover:shadow-md'}`}
               >
                 <span className={`block text-[10px] font-extrabold uppercase tracking-[0.16em] ${isActive ? 'text-amber-300' : 'text-blue-700'}`}>{category.label}</span>
                 <span className="mt-2 block text-sm font-extrabold leading-snug">{category.title}</span>
@@ -216,26 +216,37 @@ export default function FaqSection() {
           </div>
 
           <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white">
-            {activeCategory.items.map((item) => {
-              const questionId = `${activeCategory.label}-${item.question}`;
+            {activeCategory.items.map((item, itemIndex) => {
+              const questionId = `faq-question-${activeCategoryIndex}-${itemIndex}`;
               const isOpen = openQuestion === questionId;
               return (
                 <div key={item.question} className="border-b border-slate-200 last:border-b-0">
                   <button
                     type="button"
                     aria-expanded={isOpen}
+                    id={`${questionId}-trigger`}
                     aria-controls={`${questionId}-answer`}
                     onClick={() => setOpenQuestion(isOpen ? '' : questionId)}
                     className={`flex w-full items-center justify-between gap-5 px-5 py-5 text-left transition-colors sm:px-6 ${isOpen ? 'bg-blue-50/80' : 'hover:bg-blue-50/50'}`}
                   >
                     <span className="font-bold leading-relaxed text-slate-900">{item.question}</span>
-                    <ChevronDown className={`h-5 w-5 shrink-0 text-blue-700 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`h-5 w-5 shrink-0 text-blue-700 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
-                  {isOpen && (
-                    <div id={`${questionId}-answer`} className="border-t border-blue-100 bg-blue-50/35 px-5 pb-7 pt-5 text-sm leading-7 text-slate-600 sm:px-6">
+                  <div
+                    id={`${questionId}-answer`}
+                    role="region"
+                    aria-labelledby={`${questionId}-trigger`}
+                    aria-hidden={!isOpen}
+                    inert={!isOpen}
+                    data-open={isOpen}
+                    className="faq-answer-panel"
+                  >
+                    <div className="faq-answer-inner">
+                      <div className="border-t border-blue-100 bg-blue-50/35 px-5 pb-7 pt-5 text-sm leading-7 text-slate-600 sm:px-6">
                       {item.answer}
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </div>
               );
             })}
@@ -252,7 +263,7 @@ export default function FaqSection() {
             href="https://forms.gle/gVJT1HFsKJQW8dtc6"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 font-bold text-blue-900 shadow-lg transition-all duration-300 hover:scale-105 hover:bg-blue-50"
+            className="tcc-control inline-flex items-center gap-2 rounded-full bg-white px-7 py-4 font-bold text-blue-900 shadow-lg hover:bg-blue-50"
           >
             Join the TCC Community
             <ExternalLink className="h-4 w-4" />

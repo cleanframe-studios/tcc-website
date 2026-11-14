@@ -1,6 +1,11 @@
-"use client";
-
+import type { Metadata } from "next";
 import { ShieldCheck, Target, Eye } from 'lucide-react';
+
+export const metadata: Metadata = {
+  title: "About TCC",
+  description:
+    "Learn about Tax Clinic Corner's mission, vision, and commitment to clear, law-led tax education in Nigeria.",
+};
 
 export default function AboutPage() {
   return (
@@ -21,7 +26,7 @@ export default function AboutPage() {
           </p>
           <div className="mt-8 flex justify-center">
             <div className="flex items-center gap-2 px-4 py-1.5 bg-white/50 backdrop-blur-md border border-slate-200/60 rounded-full shadow-sm text-slate-700 text-xs font-bold tracking-widest uppercase">
-              <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.35)]" />
               CAC Registered Entity (RC: 9820867)
             </div>
           </div>
@@ -44,7 +49,7 @@ export default function AboutPage() {
             ].map((item, i) => (
               <div 
                 key={i} 
-                className="group p-10 bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl shadow-xl transition-all duration-500 hover:-translate-y-2 hover:bg-white/20"
+                className="tcc-card-interactive tcc-card-reveal group p-10 bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl shadow-xl hover:bg-white/20"
               >
                 <item.icon className="w-12 h-12 text-blue-300 mb-8 transition-colors duration-500" />
                 <h3 className="text-2xl font-bold text-white mb-4">
@@ -87,10 +92,11 @@ export default function AboutPage() {
                 href={social.url} 
                 target="_blank" 
                 rel="noopener noreferrer" 
-                className={`flex items-center justify-center w-16 h-16 rounded-2xl bg-white border border-slate-200 shadow-lg hover:border-transparent transition-all duration-300 group hover:-translate-y-1.5 ${social.color}`}
+                aria-label={social.name}
+                className={`tcc-card-interactive flex items-center justify-center w-16 h-16 rounded-2xl bg-white border border-slate-200 shadow-lg hover:border-transparent group ${social.color}`}
                 title={social.name}
               >
-                <svg className="w-7 h-7 fill-slate-600 group-hover:fill-white transition-colors" viewBox="0 0 24 24">
+                <svg aria-hidden="true" className="w-7 h-7 fill-slate-600 group-hover:fill-white transition-colors" viewBox="0 0 24 24">
                   <path d={social.path} />
                 </svg>
               </a>

@@ -14,8 +14,152 @@ body {
   font-family: 'Montserrat', sans-serif;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
+a[href],
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:where(a[href], button):focus-visible {
+  outline: 2px solid #d6aa42;
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 100;
+  top: 1rem;
+  left: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: #071632;
+  color: #fff;
+  font-weight: 700;
+  transform: translateY(-180%);
+  transition: transform 160ms ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.tcc-control {
+  transition:
+    transform 180ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    box-shadow 180ms ease,
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+@media (hover: hover) {
+  .tcc-control:hover {
+    transform: translateY(-2px);
+  }
+}
+
+.tcc-control:active {
+  transform: translateY(0);
+}
+
+.tcc-card-interactive {
+  transition:
+    transform 220ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    box-shadow 220ms ease,
+    border-color 220ms ease,
+    background-color 220ms ease;
+}
+
+@media (hover: hover) {
+  .tcc-card-interactive:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.tcc-card-interactive:focus-within {
+  transform: translateY(-2px);
+}
+
 .navbar-glass {
   isolation: isolate;
+}
+
+.nav-link {
+  position: relative;
+  isolation: isolate;
+}
+
+.nav-link::after {
+  position: absolute;
+  right: 1rem;
+  bottom: 0.25rem;
+  left: 1rem;
+  height: 1px;
+  background: currentColor;
+  content: "";
+  opacity: 0.6;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms ease;
+}
+
+.nav-link[aria-current="page"]::after,
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.nav-menu-toggle {
+  line-height: 0;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    transform 180ms ease;
+}
+
+.nav-menu-toggle:active {
+  background-color: rgba(148, 163, 184, 0.16);
+}
+
+.mobile-nav-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.12);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-0.5rem);
+  transition:
+    opacity 180ms ease,
+    transform 220ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    visibility 0s linear 220ms;
+  visibility: hidden;
+}
+
+.mobile-nav-panel[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+  transition-delay: 0s;
+  visibility: visible;
+}
+
+.nav-mobile-link {
+  transition:
+    color 160ms ease,
+    background-color 160ms ease,
+    transform 160ms ease;
+}
+
+.nav-mobile-link:active {
+  transform: translateX(2px);
 }
 
 /* Seamless Infinite Marquee (Slower & Relaxed Pace) */
@@ -39,6 +183,11 @@ body {
   display: flex;
   width: max-content;
   animation: marqueeReverse 80s linear infinite;
+}
+
+.animate-marquee:hover,
+.animate-marquee:focus-within {
+  animation-play-state: paused;
 }
 /* Add this to your existing globals.css */
 .hero-gradient {
@@ -79,8 +228,18 @@ body {
 }
 
 @keyframes calculatorModalIn {
-  from { opacity: 0; transform: translateY(1.5rem) scale(0.98); }
+  from { opacity: 0; transform: translateY(0.75rem) scale(0.99); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes calculatorBackdropOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes calculatorModalOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(0.5rem) scale(0.99); }
 }
 
 .calculator-modal-backdrop {
@@ -91,24 +250,21 @@ body {
   animation: calculatorModalIn 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .calculator-modal-backdrop,
-  .calculator-modal-panel {
-    animation: none;
-  }
+.calculator-modal-backdrop[data-state="closing"] {
+  animation: calculatorBackdropOut 180ms ease-in both;
+  pointer-events: none;
 }
 
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+.calculator-modal-panel[data-state="closing"] {
+  animation: calculatorModalOut 220ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 .animate-slide-down {
-  animation: slideDown 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: slideDown 0.48s cubic-bezier(0.2, 0.75, 0.25, 1) forwards;
 }
 
 .animate-fade-in-up {
-  animation: fadeInUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeInUp 0.52s cubic-bezier(0.2, 0.75, 0.25, 1) forwards;
 }
 
 .animation-delay-200 {
@@ -125,23 +281,37 @@ body {
   color: transparent;
   background-clip: text;
   -webkit-background-clip: text;
-  animation: shimmer 4s linear infinite;
-}
-@keyframes gradientShift {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
 }
 
 .animate-moving-gradient {
-  background-size: 200% 200%;
-  animation: gradientShift 15s ease infinite;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+.animate-moving-gradient::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(80, 140, 220, 0.16), transparent 44%),
+    radial-gradient(ellipse at 90% 100%, rgba(212, 169, 74, 0.08), transparent 36%);
+  content: "";
+  opacity: 0.75;
+  pointer-events: none;
+  transform: translate3d(0, 0, 0) scale(1.02);
+  animation: ambientGradientDrift 28s ease-in-out infinite alternate;
+}
+
+.animate-moving-gradient > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes ambientGradientDrift {
+  to {
+    transform: translate3d(0.8%, -0.5%, 0) scale(1.06);
+  }
 }
 /* Button Shine Sweep Effect */
 .btn-shine {
@@ -163,11 +333,150 @@ body {
     rgba(255, 255, 255, 0) 100%
   );
   transform: rotate(30deg) translateX(-100%);
-  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.45s cubic-bezier(0.2, 0.75, 0.25, 1);
 }
 
 .btn-shine:hover::after {
   transform: rotate(30deg) translateX(100%);
+}
+
+.btn-shine:focus-visible::after {
+  transform: rotate(30deg) translateX(100%);
+}
+
+.faq-answer-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 260ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    opacity 180ms ease,
+    visibility 0s linear 260ms;
+  visibility: hidden;
+}
+
+.faq-answer-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition-delay: 0s;
+  visibility: visible;
+}
+
+.faq-answer-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.calculator-disclosure {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 260ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    opacity 180ms ease,
+    visibility 0s linear 260ms;
+  visibility: hidden;
+}
+
+.calculator-disclosure[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition-delay: 0s;
+  visibility: visible;
+}
+
+.calculator-disclosure-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.calculator-select-menu {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-0.25rem) scale(0.99);
+  transform-origin: top center;
+  transition:
+    opacity 150ms ease,
+    transform 180ms cubic-bezier(0.2, 0.75, 0.25, 1),
+    visibility 0s linear 180ms;
+  visibility: hidden;
+}
+
+.calculator-select-menu[data-open="true"] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+  transition-delay: 0s;
+  visibility: visible;
+}
+
+@supports (animation-timeline: view()) {
+  .tcc-card-reveal {
+    animation: tccCardFade linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 20%;
+  }
+}
+
+@keyframes tccCardFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.tcc-ambient-blob {
+  opacity: 0.72;
+  animation-duration: 30s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.tcc-ambient-blob-blue {
+  animation-name: ambientBlobBlue;
+}
+
+.tcc-ambient-blob-gold {
+  animation-name: ambientBlobGold;
+  animation-duration: 36s;
+}
+
+.tcc-ambient-blob-cool {
+  animation-name: ambientBlobCool;
+  animation-duration: 40s;
+}
+
+@keyframes ambientBlobBlue {
+  to {
+    transform: translate3d(14px, -16px, 0);
+  }
+}
+
+@keyframes ambientBlobGold {
+  to {
+    transform: translate3d(-12px, 12px, 0);
+  }
+}
+
+@keyframes ambientBlobCool {
+  to {
+    transform: translate3d(10px, 8px, 0);
+  }
+}
+
+.tcc-card-interactive:focus-visible {
+  outline: 2px solid #d6aa42;
+  outline-offset: 3px;
+}
+
+@media (hover: none) {
+  .tcc-card-interactive:focus-within {
+    transform: none;
+  }
 }
 /* Modern Scroll-Driven Fade Up */
 @keyframes scrollFadeUp {
@@ -185,4 +494,559 @@ body {
   animation: scrollFadeUp linear forwards;
   animation-timeline: view();
   animation-range: entry 0% cover 30%;
+}
+
+.anniversary-section {
+  padding: clamp(2.5rem, 6vw, 5.5rem) clamp(1rem, 4vw, 3rem);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(216, 174, 76, 0.1), transparent 46%),
+    #f8fafc;
+}
+
+.anniversary-shell {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 1320px);
+  min-height: 620px;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: clamp(1.5rem, 3vw, 2.75rem);
+  background:
+    radial-gradient(ellipse at 88% 40%, rgba(209, 164, 64, 0.14), transparent 36%),
+    linear-gradient(120deg, #071632 0%, #0c2450 54%, #102c59 100%);
+  box-shadow: 0 32px 90px rgba(11, 32, 69, 0.2);
+  color: #fff;
+}
+
+.anniversary-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-height: inherit;
+  grid-template-columns: minmax(0, 1.08fr) minmax(300px, 0.92fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5.5rem);
+  padding: clamp(2rem, 6vw, 5.5rem);
+}
+
+.anniversary-copy {
+  max-width: 700px;
+}
+
+.anniversary-organizer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.anniversary-logo {
+  display: grid;
+  width: 3.8rem;
+  height: 3.8rem;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.16);
+}
+
+.anniversary-kicker {
+  margin: 0 0 0.55rem;
+  color: #e9c66e;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.anniversary-edition {
+  margin: 0 0 0.35rem;
+  color: #f3d37e;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.anniversary-title {
+  max-width: 650px;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.35rem, 2.7vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+
+.anniversary-theme {
+  max-width: 610px;
+  margin: 1.1rem 0 0;
+  color: rgba(237, 243, 255, 0.88);
+  font-size: clamp(1rem, 1.65vw, 1.3rem);
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+.anniversary-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.8rem;
+}
+
+.anniversary-detail {
+  display: inline-flex;
+  min-height: 2.8rem;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(245, 248, 255, 0.94);
+  font-size: 0.76rem;
+  font-weight: 600;
+  backdrop-filter: blur(14px);
+}
+
+.anniversary-detail svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  color: #e9c66e;
+}
+
+.anniversary-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.2rem;
+  margin-top: 2rem;
+}
+
+.anniversary-register {
+  display: inline-flex;
+  min-height: 3.6rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.95rem 1.5rem;
+  border: 1px solid #f3d37e;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f8dfa0, #e8c66c);
+  box-shadow: 0 12px 30px rgba(227, 187, 94, 0.2);
+  color: #11264a;
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.075em;
+  text-decoration: none;
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    background-color 220ms ease;
+}
+
+a.anniversary-register:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px rgba(227, 187, 94, 0.3);
+}
+
+a.anniversary-register:active {
+  transform: translateY(0);
+}
+
+.anniversary-register svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.anniversary-register:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+.anniversary-register-disabled {
+  cursor: default;
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.11);
+  box-shadow: none;
+  color: #fff;
+}
+
+.anniversary-action p {
+  margin: 0;
+  color: rgba(238, 243, 255, 0.8);
+  font-size: 0.87rem;
+}
+
+.anniversary-art {
+  position: relative;
+  display: grid;
+  min-height: 410px;
+  place-items: center;
+}
+
+.anniversary-glass {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: min(100%, 340px);
+  aspect-ratio: 0.82;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 48% 48% 43% 43% / 34% 34% 24% 24%;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.025) 46%, rgba(245, 208, 124, 0.1)),
+    rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.5),
+    inset 0 -30px 60px rgba(4, 17, 40, 0.22),
+    0 30px 80px rgba(1, 10, 28, 0.27);
+  backdrop-filter: blur(16px);
+  transform: rotate(4deg);
+  animation: anniversary-float 8s ease-in-out infinite;
+}
+
+.anniversary-one {
+  background: linear-gradient(155deg, #fff4ca 8%, #f0d27c 45%, #bf9440 95%);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 10px 24px rgba(3, 12, 31, 0.28));
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(13rem, 25vw, 20rem);
+  font-weight: 700;
+  letter-spacing: -0.12em;
+  line-height: 0.78;
+  padding-right: 0.12em;
+}
+
+.anniversary-glass-caption {
+  margin-top: 1.5rem;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+}
+
+.anniversary-orbit {
+  position: absolute;
+  width: min(90%, 430px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(245, 213, 139, 0.24);
+  border-radius: 50%;
+}
+
+.anniversary-orbit-outer {
+  transform: rotate(-24deg) scaleY(0.55);
+}
+
+.anniversary-orbit-inner {
+  width: min(72%, 340px);
+  border-color: rgba(255, 255, 255, 0.13);
+  transform: rotate(32deg) scaleY(0.56);
+}
+
+.anniversary-spark {
+  position: absolute;
+  z-index: 2;
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid rgba(255, 239, 191, 0.9);
+  border-radius: 50%;
+  background: #f3d37e;
+  box-shadow: 0 0 22px 4px rgba(243, 211, 126, 0.45);
+}
+
+.anniversary-spark-top {
+  top: 16%;
+  right: 12%;
+}
+
+.anniversary-spark-bottom {
+  bottom: 17%;
+  left: 10%;
+  width: 0.35rem;
+  height: 0.35rem;
+}
+
+.anniversary-glow {
+  position: absolute;
+  z-index: -1;
+  width: 28rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(224, 185, 97, 0.12);
+  filter: blur(90px);
+  pointer-events: none;
+}
+
+.anniversary-glow-one {
+  top: -21rem;
+  left: 28%;
+}
+
+.anniversary-glow-two {
+  right: -17rem;
+  bottom: -19rem;
+  background: rgba(65, 123, 198, 0.16);
+}
+
+.anniversary-index {
+  position: absolute;
+  right: clamp(1.5rem, 4vw, 3.5rem);
+  bottom: 1.5rem;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+
+.anniversary-reveal {
+  animation: anniversary-reveal 480ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.anniversary-delay-one {
+  animation-delay: 60ms;
+}
+
+.anniversary-delay-two {
+  animation-delay: 120ms;
+}
+
+.anniversary-delay-three {
+  animation-delay: 180ms;
+}
+
+.anniversary-delay-four {
+  animation-delay: 240ms;
+}
+
+@keyframes anniversary-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes anniversary-float {
+  0%, 100% {
+    transform: translateY(0) rotate(4deg);
+  }
+
+  50% {
+    transform: translateY(-9px) rotate(2deg);
+  }
+}
+
+@media (max-width: 850px) {
+  .anniversary-shell {
+    min-height: 0;
+  }
+
+  .anniversary-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: clamp(2rem, 7vw, 3.5rem);
+  }
+
+  .anniversary-organizer {
+    margin-bottom: 2rem;
+  }
+
+  .anniversary-art {
+    min-height: 300px;
+    margin-top: 2rem;
+  }
+
+  .anniversary-glass {
+    width: min(54%, 250px);
+  }
+
+  .anniversary-one {
+    font-size: clamp(11rem, 35vw, 16rem);
+  }
+}
+
+@media (max-width: 520px) {
+  .anniversary-section {
+    padding: 1.25rem 0.75rem;
+  }
+
+  .anniversary-shell {
+    border-radius: 1.5rem;
+  }
+
+  .anniversary-grid {
+    padding: 1.6rem 1.25rem 2rem;
+  }
+
+  .anniversary-organizer {
+    gap: 0.65rem;
+    margin-bottom: 1.7rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+  }
+
+  .anniversary-logo {
+    width: 3.2rem;
+    height: 3.2rem;
+  }
+
+  .anniversary-edition {
+    font-size: clamp(2.65rem, 14vw, 4rem);
+  }
+
+  .anniversary-title {
+    font-size: 1.35rem;
+  }
+
+  .anniversary-theme {
+    margin-top: 0.85rem;
+    font-size: 0.98rem;
+  }
+
+  .anniversary-details {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+    margin-top: 1.3rem;
+  }
+
+  .anniversary-detail {
+    min-height: 2.6rem;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.74rem;
+  }
+
+  .anniversary-action {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+  }
+
+  .anniversary-register {
+    width: 100%;
+    min-height: 3.5rem;
+  }
+
+  .anniversary-art {
+    min-height: 240px;
+    margin-top: 1rem;
+  }
+
+  .anniversary-glass {
+    width: min(57%, 205px);
+  }
+
+  .anniversary-one {
+    font-size: clamp(10rem, 45vw, 13rem);
+  }
+
+  .anniversary-glass-caption {
+    margin-top: 1rem;
+    font-size: 0.52rem;
+  }
+
+  .anniversary-index {
+    right: 1.25rem;
+    bottom: 0.9rem;
+    font-size: 0.52rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .animate-marquee,
+  .animate-marquee-reverse,
+  .animate-slide-down,
+  .animate-fade-in-up,
+  .animate-moving-gradient::before,
+  .scroll-fade,
+  .shimmer-brand,
+  .animate-pulse,
+  .tcc-ambient-blob,
+  .tcc-card-reveal,
+  .anniversary-reveal,
+  .anniversary-glass,
+  .calculator-modal-backdrop,
+  .calculator-modal-panel {
+    animation: none !important;
+  }
+
+  .animate-fade-in-up,
+  .scroll-fade,
+  .anniversary-reveal,
+  .tcc-card-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .mobile-nav-panel,
+  .faq-answer-panel,
+  .calculator-disclosure,
+  .calculator-select-menu,
+  .calculator-modal-backdrop,
+  .calculator-modal-panel,
+  .tcc-control,
+  .tcc-card-interactive,
+  .nav-link,
+  .nav-mobile-link {
+    transition: none !important;
+  }
+
+  .tcc-control:hover,
+  .tcc-control:active,
+  .tcc-card-interactive:hover,
+  .tcc-card-interactive:focus-within,
+  .nav-mobile-link:active,
+  .nav-menu-toggle:active,
+  .mobile-nav-panel,
+  .calculator-select-menu {
+    transform: none !important;
+  }
+
+  .tcc-card-interactive:hover * {
+    transform: none !important;
+  }
+
+  .btn-shine::after {
+    display: none;
+  }
+
+  .hero-background-layer {
+    transition: none !important;
+  }
+
+  a.anniversary-register { transition: none; }
 }

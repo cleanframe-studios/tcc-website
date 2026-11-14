@@ -18,8 +18,9 @@ export default function HeroCursor() {
       return;
     }
 
-    const handleScroll = () => {
-      if (window.scrollY > window.innerHeight - 100) {
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const updateVisibility = () => {
+      if (motionPreference.matches || window.scrollY > window.innerHeight - 100) {
         setIsHeroVisible(false);
         document.body.style.cursor = 'auto';
       } else {
@@ -28,17 +29,19 @@ export default function HeroCursor() {
       }
     };
 
-    handleScroll();
-    window.addEventListener('scroll', handleScroll);
+    updateVisibility();
+    window.addEventListener('scroll', updateVisibility);
+    motionPreference.addEventListener('change', updateVisibility);
     
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('scroll', updateVisibility);
+      motionPreference.removeEventListener('change', updateVisibility);
       document.body.style.cursor = 'auto';
     };
   }, [pathname]);
 
   useEffect(() => {
-    if (pathname !== '/' || !isHeroVisible) return;
+    if (pathname !== '/' || !isHeroVisible || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     document.body.style.cursor = 'none';
     let idCounter = 100;
@@ -90,7 +93,7 @@ export default function HeroCursor() {
         }}
       >
         {/* Little Shield on its Head */}
-        <div className="absolute -top-3.5 -right-3 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.9)] animate-pulse">
+        <div className="absolute -top-3.5 -right-3 text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.9)]">
           <Shield className="w-4 h-4 fill-amber-300 text-amber-500" />
         </div>
 

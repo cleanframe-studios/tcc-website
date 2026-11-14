@@ -97,6 +97,7 @@ export default function Resources() {
             </span>
             <input 
               type="text"
+              aria-label="Search documents or circulars"
               placeholder="Search documents or circulars..."
               value={docSearch}
               onChange={(e) => setDocSearch(e.target.value)}
@@ -115,7 +116,7 @@ export default function Resources() {
                 filteredDocs.map((doc) => (
                   <div 
                     key={doc.id}
-                    className="group flex items-center justify-between gap-3 p-3 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md shadow-lg transition-all duration-300 hover:bg-white/20 hover:border-white/30"
+                    className="tcc-card-interactive tcc-card-reveal group flex items-center justify-between gap-3 p-3 sm:p-5 md:p-6 rounded-xl sm:rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md shadow-lg hover:bg-white/20 hover:border-white/30"
                   >
                     <div className="flex min-w-0 items-center gap-3 sm:gap-4 pr-1 sm:pr-4">
                       <div className="w-9 h-9 sm:w-10 sm:h-10 md:w-12 md:h-12 bg-white/15 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 text-white">
@@ -134,7 +135,7 @@ export default function Resources() {
                     <a 
                       href={doc.file}
                       download
-                      className="inline-flex items-center justify-center w-10 h-10 sm:w-auto sm:h-auto sm:gap-2 sm:px-5 sm:py-3 bg-white text-blue-900 text-xs md:text-sm font-bold rounded-full transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-md shrink-0 btn-shine"
+                      className="tcc-control inline-flex items-center justify-center w-10 h-10 sm:w-auto sm:h-auto sm:gap-2 sm:px-5 sm:py-3 bg-white text-blue-900 text-xs md:text-sm font-bold rounded-full shadow-md shrink-0 btn-shine"
                     >
                       <Download className="w-4 h-4" /> 
                       <span className="hidden sm:inline">Download</span>
@@ -162,6 +163,7 @@ export default function Resources() {
               </span>
               <input 
                 type="text"
+                aria-label="Search state tax portals"
                 placeholder="Search state..."
                 value={stateSearch}
                 onChange={(e) => setStateSearch(e.target.value)}
@@ -185,7 +187,7 @@ export default function Resources() {
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-center justify-between gap-3 p-3 sm:p-4 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/15 hover:border-amber-400/50 transition-all duration-300 h-fit"
+                    className="tcc-card-interactive tcc-card-reveal group flex items-center justify-between gap-3 p-3 sm:p-4 rounded-lg sm:rounded-xl border border-white/10 bg-white/5 backdrop-blur-md hover:bg-white/15 hover:border-amber-400/50 h-fit"
                   >
                     <div>
                       <span className="text-xs font-bold text-amber-400 tracking-wider uppercase">

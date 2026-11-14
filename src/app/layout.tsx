@@ -10,7 +10,10 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
-  title: "Tax Clinic Corner | Fiscal Intelligence & Policy Education",
+  title: {
+    default: "Tax Clinic Corner | Fiscal Intelligence & Policy Education",
+    template: "%s | Tax Clinic Corner",
+  },
   description: "A Nigerian digital media and tax policy education platform bridging the knowledge gap between regulatory authorities and the public.",
   keywords: "Tax Clinic Corner, TCC Educational Media, Nigeria Tax Act, tax policy education, fiscal literacy Nigeria",
 };
@@ -23,11 +26,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${montserrat.className} flex flex-col min-h-screen bg-slate-900 text-slate-100 selection:bg-blue-600 selection:text-white`}>
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
         <Navbar />
-        {/* pt-20 pushes the page content down so it doesn't hide behind the fixed Navbar */}
-        <main className="grow pt-20">
+        <div id="main-content" tabIndex={-1} className="grow pt-20">
           {children}
-        </main>
+        </div>
         <Footer />
       </body>
     </html>

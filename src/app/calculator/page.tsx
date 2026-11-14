@@ -74,59 +74,101 @@ function ResultRow({ label, value, highlight = false }: { label: string; value: 
 function SelectInput({ label, value, options, onChange }: { label: string; value: string; options: readonly (readonly [string, string])[]; onChange: (value: string) => void }) {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const listboxId = `calculator-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-options`;
+  const labelId = `${listboxId}-label`;
+  const valueId = `${listboxId}-value`;
   const selectedOption = options.find(([optionValue]) => optionValue === value) ?? options[0];
+  const selectedIndex = options.findIndex(([optionValue]) => optionValue === value);
 
   useEffect(() => {
     const handleOutsideClick = (event: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) setIsOpen(false);
     };
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false);
-    };
     document.addEventListener('mousedown', handleOutsideClick);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleOutsideClick);
-      document.removeEventListener('keydown', handleEscape);
-    };
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
 
   return (
     <div ref={containerRef} className="relative block">
-      <span className="block text-xs font-bold uppercase tracking-wider text-blue-200 mb-2">{label}</span>
+      <span id={labelId} className="block text-xs font-bold uppercase tracking-wider text-blue-200 mb-2">{label}</span>
       <button
+        ref={triggerRef}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={isOpen}
+        aria-controls={listboxId}
+        aria-labelledby={`${labelId} ${valueId}`}
         onClick={() => setIsOpen((current) => !current)}
-        className={`flex w-full items-center justify-between gap-3 px-4 py-3.5 rounded-2xl border text-left font-bold text-white transition-all duration-200 ${isOpen ? 'border-amber-400 bg-blue-950 shadow-[0_0_0_3px_rgba(251,191,36,0.12)]' : 'border-white/20 bg-blue-950/80 hover:border-white/40'}`}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            setIsOpen(true);
+            requestAnimationFrame(() => optionRefs.current[selectedIndex]?.focus());
+          } else if (event.key === 'Escape' && isOpen) {
+            event.preventDefault();
+            setIsOpen(false);
+          }
+        }}
+        className={`tcc-control flex w-full items-center justify-between gap-3 px-4 py-3.5 rounded-2xl border text-left font-bold text-white transition-all duration-200 ${isOpen ? 'border-amber-400 bg-blue-950 shadow-[0_0_0_3px_rgba(251,191,36,0.12)]' : 'border-white/20 bg-blue-950/80 hover:border-white/40'}`}
       >
-        <span>{selectedOption?.[1]}</span>
+        <span id={valueId}>{selectedOption?.[1]}</span>
         <ChevronDown className={`w-4 h-4 shrink-0 text-amber-300 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
-      {isOpen && (
-        <div role="listbox" aria-label={label} className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-white/15 bg-slate-950/95 p-1.5 shadow-2xl backdrop-blur-xl">
-          {options.map(([optionValue, optionLabel]) => {
-            const isSelected = optionValue === value;
-            return (
-              <button
-                key={optionValue}
-                type="button"
-                role="option"
-                aria-selected={isSelected}
-                onClick={() => {
-                  onChange(optionValue);
-                  setIsOpen(false);
-                }}
-                className={`flex w-full items-center justify-between rounded-xl px-3 py-3 text-left text-sm transition-colors ${isSelected ? 'bg-amber-400 text-blue-950' : 'text-blue-100 hover:bg-white/10 hover:text-white'}`}
-              >
-                <span>{optionLabel}</span>
-                {isSelected && <Check className="w-4 h-4" />}
-              </button>
-            );
-          })}
-        </div>
-      )}
+      <div
+        id={listboxId}
+        role="listbox"
+        aria-label={label}
+        aria-hidden={!isOpen}
+        inert={!isOpen}
+        data-open={isOpen}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            setIsOpen(false);
+            triggerRef.current?.focus();
+          } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const currentIndex = optionRefs.current.findIndex((option) => option === document.activeElement);
+            const direction = event.key === 'ArrowDown' ? 1 : -1;
+            const nextIndex = (currentIndex + direction + options.length) % options.length;
+            optionRefs.current[nextIndex]?.focus();
+          } else if (event.key === 'Home' || event.key === 'End') {
+            event.preventDefault();
+            const edgeIndex = event.key === 'Home' ? 0 : options.length - 1;
+            optionRefs.current[edgeIndex]?.focus();
+          }
+        }}
+        onBlur={(event) => {
+          if (event.relatedTarget instanceof Node && containerRef.current && !containerRef.current.contains(event.relatedTarget)) {
+            setIsOpen(false);
+          }
+        }}
+        className="calculator-select-menu absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-white/15 bg-slate-950/95 p-1.5 shadow-2xl backdrop-blur-xl"
+      >
+        {options.map(([optionValue, optionLabel], index) => {
+          const isSelected = optionValue === value;
+          return (
+            <button
+              key={optionValue}
+              ref={(element) => { optionRefs.current[index] = element; }}
+              type="button"
+              role="option"
+              aria-selected={isSelected}
+              onClick={() => {
+                onChange(optionValue);
+                setIsOpen(false);
+                triggerRef.current?.focus();
+              }}
+              className={`flex w-full items-center justify-between rounded-xl px-3 py-3 text-left text-sm transition-colors ${isSelected ? 'bg-amber-400 text-blue-950' : 'text-blue-100 hover:bg-white/10 hover:text-white'}`}
+            >
+              <span>{optionLabel}</span>
+              {isSelected && <Check className="w-4 h-4" />}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -134,8 +176,12 @@ function SelectInput({ label, value, options, onChange }: { label: string; value
 export default function Calculator() {
   const [mode, setMode] = useState<CalculatorMode>('individual');
   const [showAdvancedIndividualInputs, setShowAdvancedIndividualInputs] = useState(false);
-  const [showResults, setShowResults] = useState(false);
+  const [resultsModalState, setResultsModalState] = useState<'closed' | 'open' | 'closing'>('closed');
   const closeResultsButtonRef = useRef<HTMLButtonElement>(null);
+  const resultsDialogRef = useRef<HTMLElement>(null);
+  const calculateButtonRef = useRef<HTMLButtonElement>(null);
+  const isResultsModalMounted = resultsModalState !== 'closed';
+  const previousModalState = useRef(resultsModalState);
   const [individual, setIndividual] = useState({
     basicSalary: 0,
     housingAllowance: 0,
@@ -154,6 +200,13 @@ export default function Calculator() {
   const [vat, setVat] = useState<{ amount: NumericInput; inputVat: NumericInput; pricing: string; supply: string }>({ amount: 0, inputVat: 0, pricing: 'exclusive', supply: 'taxable' });
   const [company, setCompany] = useState<{ turnover: NumericInput; profit: NumericInput; fixedAssets: NumericInput }>({ turnover: 0, profit: 0, fixedAssets: 0 });
 
+  useEffect(() => {
+    if (previousModalState.current !== 'closed' && resultsModalState === 'closed') {
+      calculateButtonRef.current?.focus();
+    }
+    previousModalState.current = resultsModalState;
+  }, [resultsModalState]);
+
   // NEW ADDITION: Listens for URL hashes like #vat to switch tabs automatically
   useEffect(() => {
     const syncModeFromHash = () => {
@@ -168,22 +221,58 @@ export default function Calculator() {
   }, []);
 
   useEffect(() => {
-    if (!showResults) return;
-
+    if (!isResultsModalMounted) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    closeResultsButtonRef.current?.focus();
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setShowResults(false);
-    };
-    window.addEventListener('keydown', handleEscape);
 
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleEscape);
     };
-  }, [showResults]);
+  }, [isResultsModalMounted]);
+
+  useEffect(() => {
+    if (resultsModalState === 'open') closeResultsButtonRef.current?.focus();
+  }, [resultsModalState]);
+
+  useEffect(() => {
+    if (resultsModalState !== 'closing') return;
+
+    const timeout = window.setTimeout(() => setResultsModalState('closed'), 220);
+    return () => window.clearTimeout(timeout);
+  }, [resultsModalState]);
+
+  useEffect(() => {
+    if (resultsModalState !== 'open') return;
+
+    const handleModalKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setResultsModalState('closing');
+        return;
+      }
+
+      if (event.key !== 'Tab' || !resultsDialogRef.current) return;
+      const focusableElements = resultsDialogRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      );
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (!resultsDialogRef.current.contains(document.activeElement)) {
+        event.preventDefault();
+        firstElement?.focus();
+      } else if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement?.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement?.focus();
+      }
+    };
+
+    window.addEventListener('keydown', handleModalKeyDown);
+    return () => window.removeEventListener('keydown', handleModalKeyDown);
+  }, [resultsModalState]);
 
   const updateIndividual = (field: keyof typeof individual, value: NumericInput) => setIndividual((current) => ({ ...current, [field]: value }));
   const resetCurrentCalculator = () => {
@@ -254,7 +343,7 @@ export default function Calculator() {
                   aria-pressed={mode === value}
                   aria-label={`${label} calculator`}
                   onClick={() => setMode(value)}
-                  className={`rounded-xl px-1.5 py-3 text-xs font-bold leading-tight transition-all sm:px-4 sm:py-3.5 sm:text-sm ${mode === value ? 'bg-amber-400 text-blue-950 shadow-lg' : 'text-blue-100 hover:bg-white/10 hover:text-white'}`}
+                  className={`tcc-control rounded-xl px-1.5 py-3 text-xs font-bold leading-tight transition-all sm:px-4 sm:py-3.5 sm:text-sm ${mode === value ? 'bg-amber-400 text-blue-950 shadow-lg' : 'text-blue-100 hover:bg-white/10 hover:text-white'}`}
                 >
                   {value === 'individual' ? 'Personal' : value === 'vat' ? 'VAT' : 'Company'}
                 </button>
@@ -264,7 +353,7 @@ export default function Calculator() {
 
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-blue-100">Enter figures for an estimate.</p>
-            <button type="button" onClick={resetCurrentCalculator} className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-bold text-blue-100 transition-colors hover:border-amber-300 hover:text-white">
+            <button type="button" onClick={resetCurrentCalculator} className="tcc-control inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-xs font-bold text-blue-100 transition-colors hover:border-amber-300 hover:text-white">
               <RotateCcw className="h-3.5 w-3.5" /> Reset values
             </button>
           </div>
@@ -274,18 +363,25 @@ export default function Calculator() {
               <div className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-xl backdrop-blur-md sm:p-7 md:col-span-7">
                 <h2 className="mb-2 flex items-center gap-2 text-xl font-extrabold"><CalcIcon className="h-5 w-5 text-amber-400" /> Your employment income</h2>
                 <p className="mb-5 text-sm leading-relaxed text-blue-100/75">Enter monthly salary and allowances.</p>
-                <div className="grid grid-cols-1 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <MoneyInput label="Basic salary · monthly" value={individual.basicSalary} onChange={(value) => updateIndividual('basicSalary', value)} />
                   <MoneyInput label="Housing allowance · monthly" value={individual.housingAllowance} onChange={(value) => updateIndividual('housingAllowance', value)} />
                   <MoneyInput label="Transport allowance · monthly" value={individual.transportAllowance} onChange={(value) => updateIndividual('transportAllowance', value)} />
                   <MoneyInput label="Other allowances · monthly" value={individual.otherAllowances} onChange={(value) => updateIndividual('otherAllowances', value)} />
                 </div>
-                <button type="button" aria-expanded={showAdvancedIndividualInputs} aria-controls="advanced-individual-inputs" onClick={() => setShowAdvancedIndividualInputs((current) => !current)} className="mt-6 flex w-full items-center justify-between rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-left text-sm font-bold text-blue-100 transition-colors hover:border-amber-400/60 hover:text-white">
+                <button type="button" aria-expanded={showAdvancedIndividualInputs} aria-controls="advanced-individual-inputs" onClick={() => setShowAdvancedIndividualInputs((current) => !current)} className="tcc-control mt-6 flex w-full items-center justify-between rounded-2xl border border-white/15 bg-white/5 px-4 py-3.5 text-left text-sm font-bold text-blue-100 transition-colors hover:border-amber-400/60 hover:text-white">
                   <span>{showAdvancedIndividualInputs ? 'Hide optional income and deductions' : 'Add optional income and deductions'}</span>
                   <ChevronDown className={`h-4 w-4 text-amber-300 transition-transform duration-200 ${showAdvancedIndividualInputs ? 'rotate-180' : ''}`} />
                 </button>
-                {showAdvancedIndividualInputs && (
-                  <div id="advanced-individual-inputs" className="mt-5 grid grid-cols-1 gap-4">
+                <div
+                  id="advanced-individual-inputs"
+                  aria-hidden={!showAdvancedIndividualInputs}
+                  inert={!showAdvancedIndividualInputs}
+                  data-open={showAdvancedIndividualInputs}
+                  className="calculator-disclosure"
+                >
+                  <div className="calculator-disclosure-inner">
+                    <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <MoneyInput label="Bonus · monthly" value={individual.bonus} onChange={(value) => updateIndividual('bonus', value)} />
                     <MoneyInput label="Commission · monthly" value={individual.commission} onChange={(value) => updateIndividual('commission', value)} />
                     <MoneyInput label="Other employment income · monthly" value={individual.otherEmploymentIncome} onChange={(value) => updateIndividual('otherEmploymentIncome', value)} />
@@ -295,8 +391,9 @@ export default function Calculator() {
                     <MoneyInput label="NHIS contribution · annual" value={individual.nhis} onChange={(value) => updateIndividual('nhis', value)} />
                     <MoneyInput label="Mortgage interest · annual" value={individual.mortgageInterest} onChange={(value) => updateIndividual('mortgageInterest', value)} />
                     <MoneyInput label="Life insurance / annuity · annual" value={individual.lifeInsurance} onChange={(value) => updateIndividual('lifeInsurance', value)} />
+                    </div>
                   </div>
-                )}
+                </div>
                 <div className="mt-6 flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-xs leading-relaxed text-blue-100">
                   <ShieldCheck className="h-5 w-5 shrink-0 text-amber-400" />
                   <p>Minimum-wage threshold: {formatNaira(legalParameters.minimumWageMonthly)} monthly. Rent relief is capped at {formatNaira(legalParameters.rentReliefCap)}.</p>
@@ -320,7 +417,7 @@ export default function Calculator() {
               <div className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-xl backdrop-blur-md sm:p-7 md:col-span-7">
                 <h2 className="mb-2 flex items-center gap-2 text-xl font-extrabold"><CalcIcon className="h-5 w-5 text-amber-400" /> Enter transaction details</h2>
                 <p className="mb-5 text-sm leading-relaxed text-blue-100/75">Enter the amount and choose the VAT treatment.</p>
-                <div className="grid grid-cols-1 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <MoneyInput label="Transaction amount" value={vat.amount} onChange={(value) => setVat((current) => ({ ...current, amount: value }))} />
                   <MoneyInput label="Allowable input VAT credit" value={vat.inputVat} onChange={(value) => setVat((current) => ({ ...current, inputVat: value }))} />
                   <SelectInput label="Price display" value={vat.pricing} options={[['exclusive', 'Amount before VAT'], ['inclusive', 'Amount already includes VAT']]} onChange={(value) => setVat((current) => ({ ...current, pricing: value }))} />
@@ -343,7 +440,7 @@ export default function Calculator() {
               <div className="rounded-3xl border border-white/15 bg-white/10 p-5 shadow-xl backdrop-blur-md sm:p-7 md:col-span-7">
                 <h2 className="mb-2 flex items-center gap-2 text-xl font-extrabold"><CalcIcon className="h-5 w-5 text-amber-400" /> Enter company figures</h2>
                 <p className="mb-5 text-sm leading-relaxed text-blue-100/75">Enter annual turnover, profit, and fixed assets.</p>
-                <div className="grid grid-cols-1 gap-4">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <MoneyInput label="Annual gross turnover" value={company.turnover} onChange={(value) => setCompany((current) => ({ ...current, turnover: value }))} />
                   <MoneyInput label="Assessable / chargeable profit" value={company.profit} onChange={(value) => setCompany((current) => ({ ...current, profit: value }))} />
                   <MoneyInput label="Total fixed assets" value={company.fixedAssets} onChange={(value) => setCompany((current) => ({ ...current, fixedAssets: value }))} />
@@ -368,19 +465,20 @@ export default function Calculator() {
       </section>
 
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-blue-950/95 p-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur-xl md:hidden">
-        <button type="button" onClick={() => setShowResults(true)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3.5 text-base font-extrabold text-blue-950 shadow-lg transition-colors active:bg-amber-300">
+        <button ref={calculateButtonRef} type="button" onClick={() => setResultsModalState('open')} className="tcc-control flex w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3.5 text-base font-extrabold text-blue-950 shadow-lg transition-colors active:bg-amber-300">
           <CalcIcon className="h-5 w-5" /> Calculate estimate
         </button>
       </div>
 
-      {showResults && (
+      {isResultsModalMounted && (
         <div
+          data-state={resultsModalState}
           className="calculator-modal-backdrop fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/75 p-0 backdrop-blur-sm md:hidden sm:items-center sm:p-6"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setShowResults(false);
+            if (event.target === event.currentTarget) setResultsModalState('closing');
           }}
         >
-          <section role="dialog" aria-modal="true" aria-labelledby="calculator-results-title" className="calculator-modal-panel max-h-[85dvh] w-full overflow-y-auto rounded-t-3xl border border-white/15 bg-blue-950 p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] text-white shadow-2xl sm:max-h-[85vh] sm:max-w-xl sm:rounded-3xl sm:p-8">
+          <section ref={resultsDialogRef} data-state={resultsModalState} aria-hidden={resultsModalState === 'closing'} inert={resultsModalState === 'closing'} role="dialog" aria-modal={resultsModalState === 'open'} aria-labelledby="calculator-results-title" className="calculator-modal-panel max-h-[85dvh] w-full overflow-y-auto rounded-t-3xl border border-white/15 bg-blue-950 p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] text-white shadow-2xl sm:max-h-[85vh] sm:max-w-xl sm:rounded-3xl sm:p-8">
             <div className="mb-6 flex items-start justify-between gap-4">
               <div>
                 <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-amber-300">Your estimate is ready</p>
@@ -388,7 +486,7 @@ export default function Calculator() {
                   {mode === 'individual' ? 'Personal tax estimate' : mode === 'vat' ? 'VAT estimate' : 'Company tax estimate'}
                 </h2>
               </div>
-              <button ref={closeResultsButtonRef} type="button" onClick={() => setShowResults(false)} aria-label="Close results" className="rounded-full border border-white/15 p-2 text-blue-100 transition-colors hover:bg-white/10 hover:text-white">
+              <button ref={closeResultsButtonRef} type="button" onClick={() => setResultsModalState('closing')} aria-label="Close results" className="tcc-control rounded-full border border-white/15 p-2 text-blue-100 transition-colors hover:bg-white/10 hover:text-white">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -423,7 +521,7 @@ export default function Calculator() {
             <p className="mt-5 text-xs leading-relaxed text-blue-200/75">
               Educational estimate only; not tax or legal advice.
             </p>
-            <button type="button" onClick={() => setShowResults(false)} className="mt-5 w-full rounded-xl border border-white/15 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10">
+            <button type="button" onClick={() => setResultsModalState('closing')} className="tcc-control mt-5 w-full rounded-xl border border-white/15 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-white/10">
               Back to calculator
             </button>
           </section>

@@ -2,14 +2,17 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 
 export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileMenuPathname, setMobileMenuPathname] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+  const mobileMenuOpen = mobileMenuPathname === pathname;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -25,17 +28,33 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        setMobileMenuPathname(null);
+      }
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileMenuPathname(null);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [mobileMenuOpen]);
+
   const isTransparent = pathname === '/' && !isScrolled;
 
-  const handleHomeClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (pathname === '/') {
-      e.preventDefault();
-      window.location.reload();
-    }
-  };
-
   const navItems = [
-    { name: 'Home', href: '/', onClick: handleHomeClick },
+    { name: 'Home', href: '/' },
     { name: 'About', href: '/about' },
     { name: 'Services', href: '/services' },
     { name: 'Resources', href: '/resources' },
@@ -44,7 +63,8 @@ export default function Navbar() {
   ];
 
   return (
-    <nav 
+    <nav
+      ref={navRef}
       className={`fixed top-0 w-full z-50 transition-all duration-300 animate-slide-down ${
         !isTransparent 
           ? "bg-white border-b border-slate-200 shadow-sm" 
@@ -75,9 +95,8 @@ export default function Navbar() {
               <Link
                 key={item.name}
                 href={item.href}
-                onClick={item.onClick}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex items-center px-4 py-2 rounded-full transition-all duration-300 transform active:scale-95 ${
+                className={`nav-link flex items-center px-4 py-2 rounded-full transition-all duration-200 ${
                   isActive
                     ? (!isTransparent
                         ? "bg-blue-900 text-white shadow-md font-extrabold"
@@ -95,11 +114,15 @@ export default function Navbar() {
 
         {/* Mobile Hamburger Button */}
         <button 
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className={`md:hidden p-2 rounded-lg transition-colors ${
+          ref={menuButtonRef}
+          type="button"
+          onClick={() => setMobileMenuPathname(mobileMenuOpen ? null : pathname)}
+          className={`nav-menu-toggle md:hidden p-2 rounded-lg transition-colors ${
             !isTransparent ? "text-slate-800" : "text-white"
           }`}
           aria-label="Toggle Menu"
+          aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-navigation"
         >
           {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
@@ -107,20 +130,25 @@ export default function Navbar() {
       </div>
 
       {/* Mobile navigation links */}
-      {mobileMenuOpen && (
-        <div className="md:hidden absolute top-20 left-0 w-full bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-xl py-6 px-6 flex flex-col gap-3 text-left animate-fade-in-up max-h-[80vh] overflow-y-auto">
+      <div
+        id="mobile-navigation"
+        inert={!mobileMenuOpen}
+        data-open={mobileMenuOpen}
+        className="mobile-nav-panel md:hidden max-h-[80vh] overflow-y-auto"
+      >
+        <div className="flex flex-col gap-2 py-5 px-6 text-left">
           {navItems.map((item) => {
             const isActive = pathname === item.href;
             return (
               <Link
                 key={item.name}
                 href={item.href}
-                onClick={(event) => {
-                  item.onClick?.(event);
-                  setMobileMenuOpen(false);
+                onClick={() => {
+                  menuButtonRef.current?.focus();
+                  setMobileMenuPathname(null);
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`px-4 py-3 rounded-xl text-base transition-all duration-200 ${
+                className={`nav-mobile-link px-4 py-3 rounded-xl text-base transition-all duration-200 ${
                   isActive
                     ? "bg-blue-50 text-blue-900 font-extrabold border-l-4 border-blue-900 shadow-sm"
                     : "text-slate-700 font-bold hover:bg-slate-50 hover:text-blue-900"
@@ -131,7 +159,7 @@ export default function Navbar() {
             );
           })}
         </div>
-      )}
+      </div>
     </nav>
   );
 }
