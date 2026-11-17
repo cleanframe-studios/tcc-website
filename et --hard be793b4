@@ -1,0 +1,30 @@
+* [33m5585007[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m, [m[1;31morigin/main[m[33m)[m Restore TCC institutional identity and resources
+* [33m6f7b32d[m Rebuild TCC 2.0 website experience
+* [33mbe793b4[m Place VAT estimate beside entry form
+* [33m04a6383[m Refine TCC site and add anniversary experience
+* [33ma72a62a[m Improve calculator and mobile navigation
+* [33m63f2919[m Remove blur from navbar dropdown
+* [33m185e14d[m Refine navbar and dropdown liquid glass
+* [33m0742f6f[m Fix navbar dropdown backdrop blur
+* [33meb568dd[m Refine navbar glass blur and hover states
+* [33m611bbca[m Refine navbar glass hover panel
+* [33mc8b8463[m Tone down navbar glass overlay
+* [33m146d9e3[m Refine navbar liquid glass dropdowns
+* [33m75d32c7[m Nav bar update
+* [33m6d4195d[m Nav bar update
+* [33md0b6eea[m Nav bar update
+* [33m77873d0[m Update Services page with liquid glass design
+* [33m43246a2[m Remove CAC registration from footer
+* [33md37a36a[m Update calculator monthly PIT label
+* [33m079d7b3[m Warm Services section background
+* [33ma6ac556[m Add quiet luxury Services cards
+* [33m23ff774[m Move premium cards to Services page
+* [33me91e94c[m Polish FAQ category experience
+* [33m5e9ca8f[m Upgrade About page pillar cards
+* [33ma897043[m Add interactive tax FAQ resources section
+* [33maeec62e[m Remove currency helper text
+* [33m30d7e87[m Reduce visible tax calculator inputs
+* [33m10601d6[m Add advanced options to tax calculator
+* [33mcbc4787[m Fix favicon and optimize images for faster loads
+* [33m48b67e0[m Update site metadata and core activities
+* [33m3e1eb6e[m Prevent contact card text overflow

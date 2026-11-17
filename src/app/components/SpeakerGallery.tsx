@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Search, X } from "lucide-react";
+import { Search } from "lucide-react";
 import { useState } from "react";
 
 type Speaker = {
@@ -13,102 +13,83 @@ type Speaker = {
 
 export default function SpeakerGallery({ speakers }: { speakers: Speaker[] }) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [showAll, setShowAll] = useState(false);
-  const normalizedQuery = searchQuery.trim().toLocaleLowerCase();
   const filteredSpeakers = speakers.filter((speaker) =>
     [speaker.name, speaker.title, speaker.role].some((value) =>
-      value.toLocaleLowerCase().includes(normalizedQuery)
+      value.toLowerCase().includes(searchQuery.toLowerCase())
     )
   );
-  const visibleSpeakers =
-    showAll || normalizedQuery ? filteredSpeakers : filteredSpeakers.slice(0, 6);
 
   return (
-    <section
-      id="speakers"
-      className="home-speakers-section"
-      aria-labelledby="speakers-title"
-    >
-      <div className="home-speakers-heading">
+    <section className="tcc-canvas border-b border-slate-200/60 py-20">
+      <div className="mx-auto mb-12 flex max-w-6xl flex-col items-center justify-between gap-6 px-6 scroll-fade md:flex-row">
         <div>
-          <h2 id="speakers-title">Our Distinguished Speakers</h2>
-          <p>
+          <h2 className="text-2xl font-extrabold text-slate-900 md:text-3xl">
+            Our Distinguished Speakers
+          </h2>
+          <p className="mt-1 text-slate-500">
             Industry leaders who have shared their expertise at TCC
           </p>
         </div>
-        <label className="speaker-search">
-          <Search aria-hidden="true" size={18} />
-          <span className="sr-only">
-            Search speakers by name, title, or organization
+
+        <div className="relative w-full md:w-80">
+          <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+            <Search className="h-4 w-4" />
           </span>
           <input
-            type="search"
+            type="text"
+            aria-label="Search speakers by name, title, or organization"
             placeholder="Search speakers or roles..."
             value={searchQuery}
-            onChange={(event) => {
-              setSearchQuery(event.target.value);
-              setShowAll(false);
-            }}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            className="w-full rounded-full border border-slate-200 bg-white py-3 pl-10 pr-4 text-sm text-slate-800 shadow-sm transition-colors placeholder:text-slate-400 focus:border-blue-700 focus:outline-none"
           />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery("")}
-              aria-label="Clear speaker search"
-            >
-              <X aria-hidden="true" size={16} />
-            </button>
-          )}
-        </label>
+        </div>
       </div>
 
-      {visibleSpeakers.length === 0 ? (
-        <p className="speaker-empty-state" role="status">
-          No speakers found matching &quot;{searchQuery}&quot;.
-        </p>
-      ) : (
-        <div className="speaker-grid" aria-live="polite">
-          {visibleSpeakers.map((speaker) => (
-            <article key={speaker.name} className="speaker-card">
-              <div className="speaker-card-image">
-                <Image
-                  src={speaker.image}
-                  alt={speaker.name}
-                  fill
-                  sizes="(max-width: 640px) 88vw, (max-width: 1024px) 44vw, 30vw"
-                  className="object-cover"
-                />
-              </div>
-              <div className="speaker-card-copy">
-                <h3>{speaker.name}</h3>
-                <p>{speaker.title}</p>
-                <span>{speaker.role}</span>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
-
-      {!normalizedQuery &&
-        filteredSpeakers.length > 6 &&
-        !showAll && (
-          <button
-            type="button"
-            onClick={() => setShowAll(true)}
-            className="speaker-directory-toggle"
+      <div className="mx-auto max-w-6xl px-6">
+        {filteredSpeakers.length === 0 ? (
+          <div className="py-16 text-center font-medium text-slate-500">
+            No speakers found matching &quot;{searchQuery}&quot;.
+          </div>
+        ) : (
+          <div
+            aria-label="Distinguished speakers"
+            className="flex gap-6 overflow-x-auto pb-6 pt-2 scroll-smooth scrollbar-thin focus-visible:outline-2 focus-visible:outline-amber-500 focus-visible:outline-offset-4"
+            role="region"
+            tabIndex={0}
           >
-            View all {filteredSpeakers.length} contributors
-          </button>
+            {filteredSpeakers.map((speaker, index) => (
+              <article
+                key={`${speaker.name}-${index}`}
+                className="tcc-card-interactive tcc-card-reveal flex w-72 shrink-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-md hover:shadow-xl"
+              >
+                <div className="relative h-72 w-full overflow-hidden bg-slate-100">
+                  <Image
+                    src={speaker.image}
+                    alt={speaker.name}
+                    fill
+                    sizes="288px"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="flex grow flex-col justify-between bg-white p-5 text-center">
+                  <h3 className="text-base font-extrabold leading-snug text-slate-900">
+                    {speaker.name}
+                  </h3>
+                  <div className="mt-2">
+                    <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
+                      {speaker.title}
+                    </p>
+                    <p className="mt-0.5 text-xs font-medium text-slate-500">
+                      {speaker.role}
+                    </p>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
         )}
-      {showAll && !normalizedQuery && (
-        <button
-          type="button"
-          onClick={() => setShowAll(false)}
-          className="speaker-directory-toggle"
-        >
-          Show fewer contributors
-        </button>
-      )}
+      </div>
     </section>
   );
 }

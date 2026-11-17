@@ -1,13 +1,11 @@
-import Link from "next/link";
+import Link from 'next/link';
+import Image from "next/image";
 import type { Metadata } from "next";
-import { ArrowRight, BookOpen, Calculator, Radio } from "lucide-react";
-import AnniversarySection from "@/app/components/AnniversarySection";
-import AnimatedCounter from "@/app/components/AnimatedCounter";
-import HeroCursor from "@/app/components/HeroCursor";
-import HomeHeroBackground from "@/app/components/HomeHeroBackground";
-import InsightHourCarousel from "@/app/components/InsightHourCarousel";
-import ServicePillars from "@/app/components/ServicePillars";
-import SpeakerGallery from "@/app/components/SpeakerGallery";
+import HeroCursor from '@/app/components/HeroCursor';
+import AnniversarySection from '@/app/components/AnniversarySection';
+import AnimatedCounter from '@/app/components/AnimatedCounter';
+import HomeHeroBackground from '@/app/components/HomeHeroBackground';
+import SpeakerGallery from '@/app/components/SpeakerGallery';
 
 export const metadata: Metadata = {
   title: {
@@ -17,227 +15,144 @@ export const metadata: Metadata = {
     "Tax Clinic Corner advances Nigerian tax culture through clear public education, fiscal intelligence, resources, and professional discourse.",
 };
 
-const speakers = [
-  { name: "Dr. Tolu Adegbie", title: "Former Exec. Chairman", role: "ODIRS", image: "/speakers/2.png" },
-  { name: "Toluwalogo Odutayo", title: "Partner", role: "Deloitte", image: "/speakers/1.png" },
-  { name: "Mallam Haruna Yahaya", title: "61st President", role: "ICAN", image: "/speakers/3.png" },
-  { name: "Mr. Segun Tijani", title: "Head, HNWI Unit", role: "LIRS", image: "/speakers/4.png" },
-  { name: "Dr. Oluwashola Ganiyu", title: "Managing Partner", role: "KJB Professional Services", image: "/speakers/5.png" },
-  { name: "Amb. O. Ogunsanya", title: "Tax Official", role: "Ekiti State IRS", image: "/speakers/6.png" },
-  { name: "Mr. Olumide E. Bewaji", title: "Tax Professional", role: "AIS Professional Services", image: "/speakers/7.png" },
-  { name: "Prof. A. Adedokun", title: "Professor of Accounting", role: "Yavapai College, USA", image: "/speakers/8.png" },
-  { name: "Mr. Samuel Agbeluyi", title: "16th President", role: "CITN", image: "/speakers/9.png" },
-  { name: "Prof. Ishola Akintoye", title: "Prof. of Accounting", role: "Strategic Financial Mgt.", image: "/speakers/10.png" },
-  { name: "Prof. Godwin Oyedokun", title: "Professor of Accounting", role: "Lead City University", image: "/speakers/11.png" },
-  { name: "Dr. Zaid Abubakar", title: "Executive Chairman", role: "Kano State IRS", image: "/speakers/12.png" },
-  { name: "Dr. Razak Jaiyeola", title: "54th President", role: "ICAN", image: "/speakers/13.png" },
-  { name: "Mr. Olufemi Olarinde", title: "Head of Fiscal Reforms", role: "NRS", image: "/speakers/14.png" },
-  { name: "Dr. John C. Nwabueze", title: "Chief Executive", role: "Nigeria Tax Ombud", image: "/speakers/15.png" },
-  { name: "Dr. Mark Abani", title: "Coordinating Dean", role: "CITN", image: "/speakers/16.png" },
-  { name: "Mr. Nosa Uwaifo", title: "Subject Matter Expert", role: "NRS", image: "/speakers/17.png" },
-  { name: "Dr. Oladeji Akinyele", title: "CEO", role: "CSDC Consulting Nigeria", image: "/speakers/18.png" },
-];
-
-const quickLinks = [
-  {
-    number: "01",
-    title: "Resources",
-    description:
-      "Download verified statutory acts, federal government guidelines, and access official portals for all state internal revenue services across Nigeria.",
-    href: "/resources",
-    label: "Resources",
-    Icon: BookOpen,
-  },
-  {
-    number: "02",
-    title: "Calculator",
-    description: "Quick 2026 tax estimates for individuals and businesses.",
-    href: "/calculator",
-    label: "Calculator",
-    Icon: Calculator,
-  },
-  {
-    number: "03",
-    title: "TCC Insight Hour",
-    description: "Explore our past educational sessions",
-    href: "#insight-hour",
-    label: "TCC Insight Hour",
-    Icon: Radio,
-  },
-];
-
 export default function Home() {
+  const flyers = [
+    "/flyers/TIH0.png", "/flyers/TIH1.png", "/flyers/TIH2.png", "/flyers/TIH3.png", 
+    "/flyers/TIH4.png", "/flyers/TIH5.png", "/flyers/TIH6.png", "/flyers/TIH7.png", 
+    "/flyers/TIH8.png", "/flyers/TIH9.png", "/flyers/TIH10.png", "/flyers/TIH11.png"
+  ]; 
+  
+  const speakers = [
+    { name: "Dr. Tolu Adegbie", title: "Former Exec. Chairman", role: "ODIRS", image: "/speakers/2.png" },
+    { name: "Toluwalogo Odutayo", title: "Partner", role: "Deloitte", image: "/speakers/1.png" },
+    { name: "Mallam Haruna Yahaya", title: "61st President", role: "ICAN", image: "/speakers/3.png" },
+    { name: "Mr. Segun Tijani", title: "Head, HNWI Unit", role: "LIRS", image: "/speakers/4.png" },
+    { name: "Dr. Oluwashola Ganiyu", title: "Managing Partner", role: "KJB Professional Services", image: "/speakers/5.png" },
+    { name: "Amb. O. Ogunsanya", title: "Tax Official", role: "Ekiti State IRS", image: "/speakers/6.png" },
+    { name: "Mr. Olumide E. Bewaji", title: "Tax Professional", role: "AIS Professional Services", image: "/speakers/7.png" },
+    { name: "Prof. A. Adedokun", title: "Professor of Accounting", role: "Yavapai College, USA", image: "/speakers/8.png" },
+    { name: "Mr. Samuel Agbeluyi", title: "16th President", role: "CITN", image: "/speakers/9.png" },
+    { name: "Prof. Ishola Akintoye", title: "Prof. of Accounting", role: "Strategic Financial Mgt.", image: "/speakers/10.png" },
+    { name: "Prof. Godwin Oyedokun", title: "Professor of Accounting", role: "Lead City University", image: "/speakers/11.png" },
+    { name: "Dr. Zaid Abubakar", title: "Executive Chairman", role: "Kano State IRS", image: "/speakers/12.png" },
+    { name: "Dr. Razak Jaiyeola", title: "54th President", role: "ICAN", image: "/speakers/13.png" },
+    { name: "Mr. Olufemi Olarinde", title: "Head of Fiscal Reforms", role: "NRS", image: "/speakers/14.png" },
+    { name: "Dr. John C. Nwabueze", title: "Chief Executive", role: "Nigeria Tax Ombud", image: "/speakers/15.png" },
+    { name: "Dr. Mark Abani", title: "Coordinating Dean", role: "CITN", image: "/speakers/16.png" },
+    { name: "Mr. Nosa Uwaifo", title: "Subject Matter Expert", role: "NRS", image: "/speakers/17.png" },
+    { name: "Dr. Oladeji Akinyele", title: "CEO", role: "CSDC Consulting Nigeria", image: "/speakers/18.png" }
+  ];
+
   return (
-    <main className="home-page relative min-h-screen">
+    <main className="relative min-h-screen bg-transparent">
+      
       <HeroCursor />
       <HomeHeroBackground />
 
-      <section
-        className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 pb-12 pt-7 text-center"
-        aria-labelledby="home-title"
-      >
-        <span className="shimmer-brand animate-fade-in-up mb-6 text-sm font-bold uppercase tracking-[0.2em] text-blue-300">
+      {/* HERO SECTION */}
+      <div className="flex flex-col items-center justify-center min-h-screen px-6 text-center relative z-10 pt-7 pb-12">
+        <span className="text-blue-300 font-bold tracking-[0.2em] uppercase text-sm mb-6 animate-fade-in-up shimmer-brand">
           Tax Clinic Corner
         </span>
-        <h1
-          id="home-title"
-          className="animate-fade-in-up animation-delay-200 mb-8 text-5xl font-extrabold tracking-tight text-white opacity-0 drop-shadow-2xl [animation-fill-mode:forwards] md:text-7xl"
-        >
-          Master Tax Compliance <br /> with Clarity.
+        <h1 className="text-5xl md:text-7xl font-extrabold text-white tracking-tight mb-8 drop-shadow-2xl animate-fade-in-up animation-delay-200 opacity-0 [animation-fill-mode:forwards]">
+          Master Tax Compliance <br/> with Clarity.
         </h1>
-        <p className="animate-fade-in-up animation-delay-400 mb-12 max-w-2xl text-lg leading-relaxed text-blue-50 opacity-0 drop-shadow-md [animation-fill-mode:forwards] md:text-xl">
-          Professional tax education and regulatory guidance designed for the
-          modern business landscape.
+        <p className="text-lg md:text-xl text-blue-50 max-w-2xl leading-relaxed mb-12 drop-shadow-md animate-fade-in-up animation-delay-400 opacity-0 [animation-fill-mode:forwards]">
+          Professional tax education and regulatory guidance designed for the modern business landscape.
         </p>
-        <div
-          className="animate-fade-in-up flex flex-col gap-6 opacity-0 [animation-fill-mode:forwards] sm:flex-row"
-          style={{ animationDelay: "0.6s" }}
-        >
-          <a
+        <div className="flex gap-6 flex-col sm:flex-row animate-fade-in-up opacity-0 [animation-fill-mode:forwards]" style={{ animationDelay: '0.6s' }}>
+          <a 
             href="https://forms.gle/gVJT1HFsKJQW8dtc6"
             target="_blank"
             rel="noopener noreferrer"
-            className="tcc-control btn-shine rounded-full bg-white px-10 py-4 text-center text-base font-bold text-blue-900 shadow-xl hover:bg-linear-to-r hover:from-blue-800 hover:to-blue-900 hover:text-white"
+            className="tcc-control px-10 py-4 bg-white text-blue-900 text-base font-bold rounded-full hover:bg-linear-to-r hover:from-blue-800 hover:to-blue-900 hover:text-white text-center shadow-xl btn-shine"
           >
             Join the Clinic
           </a>
-          <Link
+          <Link 
             href="/about"
-            className="tcc-control btn-shine rounded-full border-2 border-white bg-transparent px-10 py-4 text-center text-base font-bold text-white hover:border-blue-200 hover:bg-white/15"
+            className="tcc-control px-10 py-4 bg-transparent border-2 border-white text-white text-base font-bold rounded-full hover:bg-white/15 hover:border-blue-200 text-center btn-shine"
           >
             Learn More
           </Link>
           <a
             href="#anniversary"
-            className="tcc-control rounded-full border border-amber-300/70 bg-white/10 px-8 py-4 text-center text-base font-bold text-white hover:bg-amber-300 hover:text-blue-950"
+            className="tcc-control px-8 py-4 bg-white/10 border border-amber-300/70 text-white text-base font-bold rounded-full hover:bg-amber-300 hover:text-blue-950 text-center"
           >
             TCC @ 1
           </a>
         </div>
-      </section>
+      </div>
 
-      <section
-        id="quick-access"
-        className="home-quick-access"
-        aria-labelledby="quick-access-title"
-      >
-        <div className="home-section-heading home-quick-heading">
-          <p className="home-kicker">Start here</p>
-          <h2 id="quick-access-title">A clearer place to begin.</h2>
-        </div>
-        <div className="home-quick-grid">
-          {quickLinks.map(({ number, title, description, href, label, Icon }) => (
-            <Link
-              href={href}
-              key={number}
-              className="home-quick-link"
-              aria-label={`${label}: ${description}`}
-            >
-              <span className="home-quick-topline">
-                <span>{number}</span>
-                <Icon aria-hidden="true" size={22} />
-              </span>
-              <span className="home-quick-title">{title}</span>
-              <span className="home-quick-description">{description}</span>
-              <ArrowRight aria-hidden="true" className="home-quick-arrow" size={18} />
-            </Link>
-          ))}
-        </div>
-      </section>
+      {/* SCROLLING CONTENT */}
+      <div className="relative z-20 shadow-[0_-20px_50px_rgba(0,0,0,0.25)]">
 
-      <AnniversarySection />
+        <AnniversarySection />
+        
+        <section className="py-24 px-6 tcc-canvas border-b border-slate-200/60">
+          <div className="max-w-4xl mx-auto scroll-fade">
+            <div className="p-10 md:p-14 bg-white/80 backdrop-blur-md rounded-3xl border border-slate-200/80 shadow-xl text-center">
+              <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700 mb-3">
+                About The Institution
+              </h2>
+              <p className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 tracking-tight">
+                Defining Fiscal Intelligence
+              </p>
+              <p className="text-slate-600 text-lg leading-relaxed">
+                Tax Clinic Corner is a national think-tank dedicated to the modernization and simplification of the Nigerian tax landscape through authoritative insights. We lead by the law, ensuring every strategy provided is rooted in absolute fiscal compliance and integrity.
+              </p>
+            </div>
+          </div>
+        </section>
 
-      <section className="home-about-section" aria-labelledby="home-about-title">
-        <div className="home-about-panel">
-          <h2 id="home-about-title">About The Institution</h2>
-          <p className="home-about-title">Defining Fiscal Intelligence</p>
-          <p>
-            Tax Clinic Corner is a national think-tank dedicated to the
-            modernization and simplification of the Nigerian tax landscape
-            through authoritative insights. We lead by the law, ensuring every
-            strategy provided is rooted in absolute fiscal compliance and
-            integrity.
-          </p>
-        </div>
-      </section>
+        <section className="py-20 overflow-hidden bg-linear-to-br from-blue-950 via-blue-900 to-slate-900 animate-moving-gradient text-white border-b border-blue-900/50">
+          <div className="text-center mb-12 px-6 scroll-fade">
+            <h2 className="text-2xl font-bold text-white">TCC Insight Hour</h2>
+            <p className="text-blue-200 mt-2">Explore our past educational sessions</p>
+          </div>
+          <div className="overflow-hidden w-full scroll-fade">
+            <div className="animate-marquee">
+              {[...flyers, ...flyers].map((item, index) => (
+                <div key={`${item}-${index}`} className="relative w-80 h-80 shrink-0 mx-4 bg-white/10 backdrop-blur-md rounded-xl border border-white/20 flex items-center justify-center overflow-hidden shadow-lg">
+                  <Image src={item} alt={`TCC Insight Hour Flyer ${index + 1}`} fill sizes="320px" className="object-cover" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
-      <section
-        id="insight-hour"
-        className="home-insight-section"
-        aria-labelledby="insight-hour-title"
-      >
-        <div className="home-section-heading home-insight-heading">
-          <div>
-            <h2 id="insight-hour-title">TCC Insight Hour</h2>
-            <p className="home-section-intro">
-              Explore our past educational sessions
+        <SpeakerGallery speakers={speakers} />
+
+        {/* ELITE NETWORK SECTION */}
+        <section className="py-24 px-6 bg-linear-to-br from-blue-950 via-blue-900 to-slate-900 animate-moving-gradient text-white text-center">
+          <div className="max-w-4xl mx-auto scroll-fade">
+            <div className="w-20 h-20 bg-white/10 backdrop-blur-md rounded-full border border-white/20 flex items-center justify-center mx-auto mb-6 shadow-lg">
+              <svg className="w-10 h-10 text-blue-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.581 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.205.534 1.292.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824zm-3.423-14.416c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm.029 18.88c-1.161 0-2.305-.292-3.318-.844l-3.677.964.984-3.595c-.607-1.052-.927-2.246-.926-3.468.001-3.825 3.113-6.937 6.937-6.937 3.825 0 6.938 3.112 6.938 6.937 0 3.825-3.113 6.938-6.938 6.938z"/></svg>
+            </div>
+            <h2 className="text-3xl font-extrabold text-white mb-4">
+              The Elite Network
+            </h2>
+            <p className="text-blue-100 text-lg leading-relaxed mb-12 max-w-2xl mx-auto">
+              Join our exclusive WhatsApp community. It is the premier space to ask complex tax questions, network with industry professionals, and stay instantly updated on regulatory shifts.
             </p>
+
+            <div className="flex flex-col sm:flex-row justify-center items-center gap-12 sm:gap-32 mb-14">
+              <AnimatedCounter end={15} suffix="+" label="High-Level Professionals" duration={2000} />
+              <AnimatedCounter end={1000} suffix="+" label="Active Members" duration={2500} />
+            </div>
+
+            <a 
+              href="https://forms.gle/gVJT1HFsKJQW8dtc6"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tcc-control inline-block px-10 py-5 bg-white text-blue-900 font-bold rounded-full hover:bg-blue-50 shadow-xl btn-shine"
+            >
+              Apply to Join the Community
+            </a>
           </div>
-          <span className="home-editorial-mark" aria-hidden="true">
-            INSIGHT
-            <br />
-            / HOUR
-          </span>
-        </div>
-        <InsightHourCarousel />
-      </section>
+        </section>
 
-      <SpeakerGallery speakers={speakers} />
-
-      <section className="home-pillars-section" aria-labelledby="home-pillars-title">
-        <div className="home-pillars-intro">
-          <p className="home-kicker">Core Activities</p>
-          <h2 id="home-pillars-title">Bridging the Knowledge Gap</h2>
-          <p>
-            Explore how TCC Educational Media delivers actionable tax
-            intelligence through high-impact media, interactive events, and
-            community-driven platforms.
-          </p>
-          <Link href="/services" className="home-text-link">
-            Core Activities <ArrowRight aria-hidden="true" size={16} />
-          </Link>
-        </div>
-        <ServicePillars compact />
-      </section>
-
-      <section className="home-community-section" aria-labelledby="community-title">
-        <div className="home-community-copy">
-          <h2 id="community-title">The Elite Network</h2>
-          <p>
-            Join our exclusive WhatsApp community. It is the premier space to
-            ask complex tax questions, network with industry professionals, and
-            stay instantly updated on regulatory shifts.
-          </p>
-          <div className="home-community-counters">
-            <AnimatedCounter
-              end={15}
-              suffix="+"
-              label="High-Level Professionals"
-              duration={2000}
-            />
-            <AnimatedCounter
-              end={1000}
-              suffix="+"
-              label="Active Members"
-              duration={2500}
-            />
-          </div>
-          <a
-            href="https://forms.gle/gVJT1HFsKJQW8dtc6"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="home-community-action"
-          >
-            Apply to Join the Community <ArrowRight aria-hidden="true" size={17} />
-          </a>
-        </div>
-        <div className="home-community-art" aria-hidden="true">
-          <span className="home-community-orbit home-community-orbit-one" />
-          <span className="home-community-orbit home-community-orbit-two" />
-          <span className="home-community-letter">TCC</span>
-          <span className="home-community-caption">CLARITY · COMMUNITY · COMPLIANCE</span>
-        </div>
-      </section>
+      </div>
     </main>
   );
 }
