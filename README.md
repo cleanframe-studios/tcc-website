@@ -18,7 +18,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 ## Anniversary registration
 
-Set `NEXT_PUBLIC_TCC_ANNIVERSARY_ZOOM_URL` to the official HTTPS Zoom registration URL in `.env.local` or your deployment environment before building. Leave it unset until Zoom provides the real link; the homepage will show that registration is opening soon.
+The anniversary section is configured with the current Zoom registration link. To replace it later, set `NEXT_PUBLIC_TCC_ANNIVERSARY_ZOOM_URL` in `.env.local` or your deployment environment before building. The homepage only activates registration for a valid HTTPS Zoom URL.
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 

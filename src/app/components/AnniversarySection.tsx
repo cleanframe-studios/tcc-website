@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowUpRight, CalendarDays, Clock3, Globe2 } from "lucide-react";
+import { CalendarDays, Clock3, Globe2 } from "lucide-react";
 import { anniversaryEvent, getZoomRegistrationUrl } from "@/app/config/anniversary";
 
 export default function AnniversarySection() {
@@ -16,8 +16,23 @@ export default function AnniversarySection() {
       <meta itemProp="eventAttendanceMode" content="https://schema.org/OnlineEventAttendanceMode" />
       <meta itemProp="isAccessibleForFree" content="true" />
       <div className="anniversary-shell">
-        <div className="anniversary-glow anniversary-glow-one" aria-hidden="true" />
-        <div className="anniversary-glow anniversary-glow-two" aria-hidden="true" />
+        {registrationUrl && (
+          <a
+            href={registrationUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="anniversary-top-banner"
+            aria-label="Register for TCC @ 1 on Zoom"
+          >
+            <Image
+              src="/tcc-anniversary-registration.jpg"
+              alt=""
+              width={1280}
+              height={400}
+              sizes="100vw"
+            />
+          </a>
+        )}
         <div className="anniversary-grid">
           <div className="anniversary-copy">
             <div
@@ -84,17 +99,7 @@ export default function AnniversarySection() {
             </div>
 
             <div className="anniversary-action anniversary-reveal anniversary-delay-four">
-              {registrationUrl ? (
-                <a
-                  href={registrationUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="anniversary-register"
-                >
-                  REGISTER FOR FREE
-                  <ArrowUpRight aria-hidden="true" />
-                </a>
-              ) : (
+              {!registrationUrl && (
                 <span className="anniversary-register anniversary-register-disabled" role="status">
                   REGISTRATION OPENING SOON
                 </span>
@@ -103,15 +108,16 @@ export default function AnniversarySection() {
             </div>
           </div>
 
-          <div className="anniversary-art" aria-hidden="true">
-            <div className="anniversary-orbit anniversary-orbit-outer" />
-            <div className="anniversary-orbit anniversary-orbit-inner" />
-            <div className="anniversary-glass">
-              <span className="anniversary-one">1</span>
-              <span className="anniversary-glass-caption">ONE YEAR · ONE VISION</span>
+          <div className="anniversary-art anniversary-reveal anniversary-delay-three">
+            <div className="anniversary-flyer-frame">
+              <Image
+                src="/tcc-anniversary-flyer.jpg"
+                alt="TCC @ 1 first anniversary celebration flyer"
+                width={3000}
+                height={4000}
+                sizes="(max-width: 520px) 285px, (max-width: 850px) 320px, 340px"
+              />
             </div>
-            <span className="anniversary-spark anniversary-spark-top" />
-            <span className="anniversary-spark anniversary-spark-bottom" />
           </div>
         </div>
         <span className="anniversary-index" aria-hidden="true">

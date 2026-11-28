@@ -1,5 +1,6 @@
 const configuredZoomRegistrationUrl =
-  process.env.NEXT_PUBLIC_TCC_ANNIVERSARY_ZOOM_URL?.trim() ?? "";
+  process.env.NEXT_PUBLIC_TCC_ANNIVERSARY_ZOOM_URL?.trim() ||
+  "https://us06web.zoom.us/meeting/register/tU5ItfOLQqWLvv3anQshZA";
 
 export function getZoomRegistrationUrl(): string | null {
   if (!configuredZoomRegistrationUrl) return null;

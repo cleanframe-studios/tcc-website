@@ -499,6 +499,7 @@ button {
 .anniversary-section {
   padding: clamp(3rem, 6vw, 5.25rem) clamp(1rem, 4vw, 3rem);
   overflow: hidden;
+  scroll-margin-top: 6rem;
   background:
     radial-gradient(circle at 12% 18%, rgba(30, 58, 138, 0.07), transparent 32rem),
     radial-gradient(circle at 88% 82%, rgba(216, 174, 76, 0.08), transparent 28rem),
@@ -511,7 +512,7 @@ button {
   width: min(100%, 1320px);
   min-height: 560px;
   margin-inline: auto;
-  overflow: hidden;
+  overflow: visible;
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: clamp(1.5rem, 2.5vw, 2.25rem);
   background:
@@ -522,6 +523,44 @@ button {
   background-size: 48px 48px, 48px 48px, auto, auto;
   box-shadow: 0 28px 70px rgba(11, 32, 69, 0.18);
   color: #fff;
+}
+
+.anniversary-top-banner {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: calc(100% + 2px);
+  margin: -1px -1px 0;
+  overflow: hidden;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+  line-height: 0;
+  transition:
+    filter 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.anniversary-top-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (hover: hover) {
+  .anniversary-top-banner:hover {
+    filter: brightness(1.03);
+  }
+}
+
+.anniversary-top-banner:active {
+  filter: brightness(0.98);
+}
+
+.anniversary-top-banner:focus-visible {
+  outline: 3px solid #f3d37e;
+  outline-offset: 3px;
 }
 
 .anniversary-grid {
@@ -648,44 +687,13 @@ button {
   min-height: 3.25rem;
   align-items: center;
   justify-content: center;
-  gap: 0.65rem;
   padding: 0.85rem 1.35rem;
   border: 1px solid #f3d37e;
   border-radius: 999px;
-  background: linear-gradient(135deg, #f8dfa0, #e8c66c);
-  box-shadow: 0 12px 30px rgba(227, 187, 94, 0.2);
-  color: #11264a;
   font-family: "Montserrat", sans-serif;
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 0.07em;
-  text-decoration: none;
-  transition:
-    transform 220ms ease,
-    box-shadow 220ms ease,
-    filter 220ms ease;
-}
-
-@media (hover: hover) {
-  a.anniversary-register:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 16px 36px rgba(227, 187, 94, 0.34);
-    filter: brightness(1.03);
-  }
-}
-
-a.anniversary-register:active {
-  transform: translateY(0);
-}
-
-.anniversary-register svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-.anniversary-register:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 4px;
 }
 
 .anniversary-register-disabled {
@@ -707,117 +715,28 @@ a.anniversary-register:active {
 .anniversary-art {
   position: relative;
   display: grid;
-  min-height: 390px;
+  min-height: 430px;
   place-items: center;
 }
 
-.anniversary-glass {
+.anniversary-flyer-frame {
   position: relative;
   z-index: 1;
-  display: flex;
-  width: min(78%, 290px);
-  aspect-ratio: 0.88;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  border-radius: 48% 48% 42% 42% / 30% 30% 22% 22%;
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.025) 46%, rgba(245, 208, 124, 0.1)),
-    rgba(255, 255, 255, 0.045);
+  width: min(86%, 340px);
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  border-radius: 1.25rem;
+  background: #fff;
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.5),
-    inset 0 -30px 60px rgba(4, 17, 40, 0.22),
-    0 30px 80px rgba(1, 10, 28, 0.27);
-  backdrop-filter: blur(16px);
-  transform: rotate(2deg);
+    0 28px 68px rgba(1, 10, 28, 0.34),
+    0 0 0 8px rgba(255, 255, 255, 0.045);
   animation: anniversary-art-enter 720ms cubic-bezier(0.2, 0.75, 0.25, 1) 180ms both;
 }
 
-.anniversary-one {
-  background: linear-gradient(155deg, #fff4ca 8%, #f0d27c 45%, #bf9440 95%);
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 10px 24px rgba(3, 12, 31, 0.28));
-  font-family: "Montserrat", sans-serif;
-  font-size: clamp(10rem, 18vw, 14rem);
-  font-weight: 700;
-  letter-spacing: -0.1em;
-  line-height: 0.78;
-  padding-right: 0.12em;
-}
-
-.anniversary-glass-caption {
-  margin-top: 1.15rem;
-  color: rgba(255, 255, 255, 0.85);
-  font-family: "Montserrat", sans-serif;
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-}
-
-.anniversary-orbit {
-  position: absolute;
-  width: min(90%, 430px);
-  aspect-ratio: 1;
-  border: 1px solid rgba(245, 213, 139, 0.24);
-  border-radius: 50%;
-}
-
-.anniversary-orbit-outer {
-  transform: rotate(-24deg) scaleY(0.55);
-}
-
-.anniversary-orbit-inner {
-  width: min(72%, 340px);
-  border-color: rgba(255, 255, 255, 0.13);
-  transform: rotate(32deg) scaleY(0.56);
-}
-
-.anniversary-spark {
-  position: absolute;
-  z-index: 2;
-  width: 0.5rem;
-  height: 0.5rem;
-  border: 1px solid rgba(255, 239, 191, 0.9);
-  border-radius: 50%;
-  background: #f3d37e;
-  box-shadow: 0 0 22px 4px rgba(243, 211, 126, 0.45);
-}
-
-.anniversary-spark-top {
-  top: 16%;
-  right: 12%;
-}
-
-.anniversary-spark-bottom {
-  bottom: 17%;
-  left: 10%;
-  width: 0.35rem;
-  height: 0.35rem;
-}
-
-.anniversary-glow {
-  position: absolute;
-  z-index: -1;
-  width: 28rem;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: rgba(224, 185, 97, 0.12);
-  filter: blur(90px);
-  pointer-events: none;
-}
-
-.anniversary-glow-one {
-  top: -21rem;
-  left: 28%;
-}
-
-.anniversary-glow-two {
-  right: -17rem;
-  bottom: -19rem;
-  background: rgba(65, 123, 198, 0.16);
+.anniversary-flyer-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .anniversary-index {
@@ -868,12 +787,12 @@ a.anniversary-register:active {
 @keyframes anniversary-art-enter {
   from {
     opacity: 0;
-    transform: translateY(18px) rotate(5deg) scale(0.98);
+    transform: translateY(18px) scale(0.98);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0) rotate(2deg) scale(1);
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -893,16 +812,12 @@ a.anniversary-register:active {
   }
 
   .anniversary-art {
-    min-height: 280px;
+    min-height: 0;
     margin-top: 1.25rem;
   }
 
-  .anniversary-glass {
-    width: min(48%, 230px);
-  }
-
-  .anniversary-one {
-    font-size: clamp(9rem, 29vw, 12rem);
+  .anniversary-flyer-frame {
+    width: min(80%, 320px);
   }
 }
 
@@ -976,22 +891,11 @@ a.anniversary-register:active {
   }
 
   .anniversary-art {
-    min-height: 210px;
     margin-top: 0.75rem;
   }
 
-  .anniversary-glass {
-    width: min(48%, 175px);
-  }
-
-  .anniversary-one {
-    font-size: clamp(7.25rem, 37vw, 9.25rem);
-  }
-
-  .anniversary-glass-caption {
-    margin-top: 0.75rem;
-    font-size: 0.48rem;
-    letter-spacing: 0.12em;
+  .anniversary-flyer-frame {
+    width: min(86%, 285px);
   }
 
   .anniversary-index {
@@ -1027,7 +931,7 @@ a.anniversary-register:active {
   .tcc-ambient-blob,
   .tcc-card-reveal,
   .anniversary-reveal,
-  .anniversary-glass,
+  .anniversary-flyer-frame,
   .calculator-modal-backdrop,
   .calculator-modal-panel {
     animation: none !important;
@@ -1077,5 +981,5 @@ a.anniversary-register:active {
     transition: none !important;
   }
 
-  a.anniversary-register { transition: none; }
+  .anniversary-top-banner { transition: none; }
 }
