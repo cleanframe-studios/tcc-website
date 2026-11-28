@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { CalendarDays, Clock3, Globe2 } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Clock3, Globe2 } from "lucide-react";
+import AnniversaryCountdown from "@/app/components/AnniversaryCountdown";
 import { anniversaryEvent, getZoomRegistrationUrl } from "@/app/config/anniversary";
 
 export default function AnniversarySection() {
@@ -15,24 +16,23 @@ export default function AnniversarySection() {
     >
       <meta itemProp="eventAttendanceMode" content="https://schema.org/OnlineEventAttendanceMode" />
       <meta itemProp="isAccessibleForFree" content="true" />
+      <meta itemProp="endDate" content={anniversaryEvent.endDateTime} />
       <div className="anniversary-shell">
-        {registrationUrl && (
-          <a
-            href={registrationUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="anniversary-top-banner"
-            aria-label="Register for TCC @ 1 on Zoom"
-          >
-            <Image
-              src="/tcc-anniversary-registration.jpg"
-              alt=""
-              width={1280}
-              height={400}
-              sizes="100vw"
-            />
-          </a>
-        )}
+        <a
+          href={registrationUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="anniversary-top-banner"
+          aria-label="Register for TCC @ 1 on Zoom"
+        >
+          <Image
+            src="/tcc-anniversary-registration.jpg"
+            alt=""
+            width={1280}
+            height={400}
+            sizes="(max-width: 1320px) 100vw, 1320px"
+          />
+        </a>
         <div className="anniversary-grid">
           <div className="anniversary-copy">
             <div
@@ -56,17 +56,13 @@ export default function AnniversarySection() {
             <p className="anniversary-kicker anniversary-reveal anniversary-delay-one">
               An institutional milestone
             </p>
-            <p
-              className="anniversary-edition anniversary-reveal anniversary-delay-one"
-              itemProp="alternateName"
-            >
-              {anniversaryEvent.shortTitle}
-            </p>
-            <h2
-              id="anniversary-title"
-              className="anniversary-title anniversary-reveal anniversary-delay-two"
-              itemProp="name"
-            >
+            <div className="anniversary-heading-row anniversary-reveal anniversary-delay-one">
+              <p className="anniversary-edition" itemProp="alternateName">
+                {anniversaryEvent.shortTitle}
+              </p>
+              <span className="anniversary-year-mark">1 ONE YEAR · ONE VISION</span>
+            </div>
+            <h2 id="anniversary-title" className="anniversary-title anniversary-reveal anniversary-delay-two" itemProp="name">
               {anniversaryEvent.title}
             </h2>
             <p
@@ -98,13 +94,31 @@ export default function AnniversarySection() {
               </div>
             </div>
 
+            <div className="anniversary-countdown-wrap anniversary-reveal anniversary-delay-four">
+              <p className="anniversary-countdown-heading">Countdown to the celebration</p>
+              <AnniversaryCountdown
+                startsAt={anniversaryEvent.dateTime}
+                endsAt={anniversaryEvent.endDateTime}
+              />
+            </div>
+
             <div className="anniversary-action anniversary-reveal anniversary-delay-four">
-              {!registrationUrl && (
-                <span className="anniversary-register anniversary-register-disabled" role="status">
-                  REGISTRATION OPENING SOON
+              <a
+                href={registrationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="anniversary-register tcc-control"
+              >
+                REGISTER FOR FREE
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+              <div className="anniversary-action-copy">
+                <span className="anniversary-open-status">
+                  <span aria-hidden="true" />
+                  REGISTRATION OPEN
                 </span>
-              )}
-              <p>Reserve your virtual seat.</p>
+                <p>Reserve your virtual seat.</p>
+              </div>
             </div>
           </div>
 
