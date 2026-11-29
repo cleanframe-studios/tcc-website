@@ -19,7 +19,8 @@ export default function Home() {
   const flyers = [
     "/flyers/TIH0.png", "/flyers/TIH1.png", "/flyers/TIH2.png", "/flyers/TIH3.png", 
     "/flyers/TIH4.png", "/flyers/TIH5.png", "/flyers/TIH6.png", "/flyers/TIH7.png", 
-    "/flyers/TIH8.png", "/flyers/TIH9.png", "/flyers/TIH10.png", "/flyers/TIH11.png"
+    "/flyers/TIH8.png", "/flyers/TIH9.png", "/flyers/TIH10.png", "/flyers/TIH11.png",
+    "/flyers/TIH13.png", "/flyers/TIH14.png"
   ]; 
   
   const speakers = [
@@ -40,7 +41,9 @@ export default function Home() {
     { name: "Dr. John C. Nwabueze", title: "Chief Executive", role: "Nigeria Tax Ombud", image: "/speakers/15.png" },
     { name: "Dr. Mark Abani", title: "Coordinating Dean", role: "CITN", image: "/speakers/16.png" },
     { name: "Mr. Nosa Uwaifo", title: "Subject Matter Expert", role: "NRS", image: "/speakers/17.png" },
-    { name: "Dr. Oladeji Akinyele", title: "CEO", role: "CSDC Consulting Nigeria", image: "/speakers/18.png" }
+    { name: "Dr. Oladeji Akinyele", title: "CEO", role: "CSDC Consulting Nigeria", image: "/speakers/18.png" },
+    { name: "Dr. Adekunle Adefisoye", title: "Founder & Managing Partner", role: "Kunron Consults & Lexy Consulting", image: "/speakers/19.jpg" },
+    { name: "Akin Akindele", title: "Partner", role: "Ace Attorneys", image: "/speakers/20.jpg" }
   ];
 
   return (

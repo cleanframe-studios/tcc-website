@@ -28,8 +28,8 @@ export default function AnniversarySection() {
           <Image
             src="/tcc-anniversary-registration.jpg"
             alt=""
-            width={1280}
-            height={400}
+            width={4000}
+            height={1250}
             sizes="(max-width: 1320px) 100vw, 1320px"
           />
         </a>
