@@ -42,8 +42,8 @@ export default function Home() {
     { name: "Dr. Mark Abani", title: "Coordinating Dean", role: "CITN", image: "/speakers/16.png" },
     { name: "Mr. Nosa Uwaifo", title: "Subject Matter Expert", role: "NRS", image: "/speakers/17.png" },
     { name: "Dr. Oladeji Akinyele", title: "CEO", role: "CSDC Consulting Nigeria", image: "/speakers/18.png" },
-    { name: "Dr. Adekunle Adefisoye", title: "Founder & Managing Partner", role: "Kunron Consults & Lexy Consulting", image: "/speakers/19.jpg" },
-    { name: "Akin Akindele", title: "Partner", role: "Ace Attorneys", image: "/speakers/20.jpg" }
+    { name: "Akin Akindele", title: "Partner", role: "Ace Attorneys", image: "/speakers/20.jpg" },
+    { name: "Dr. Adekunle Adefisoye", title: "Founder & Managing Partner", role: "Kunron Consults & Lexy Consulting", image: "/speakers/19.jpg" }
   ];
 
   return (
