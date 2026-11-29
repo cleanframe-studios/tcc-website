@@ -18,6 +18,21 @@ export default function AnniversarySection() {
       <meta itemProp="isAccessibleForFree" content="true" />
       <meta itemProp="endDate" content={anniversaryEvent.endDateTime} />
       <div className="anniversary-shell">
+        <a
+          href={registrationUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="anniversary-top-banner"
+          aria-label="Register for TCC @ 1 on Zoom"
+        >
+          <Image
+            src="/tcc-anniversary-registration.jpg"
+            alt=""
+            width={4000}
+            height={1250}
+            sizes="(max-width: 1320px) 100vw, 1320px"
+          />
+        </a>
         <div className="anniversary-grid">
           <div className="anniversary-copy">
             <div
@@ -107,21 +122,6 @@ export default function AnniversarySection() {
           </div>
 
           <div className="anniversary-art anniversary-reveal anniversary-delay-three">
-            <a
-              href={registrationUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="anniversary-top-banner"
-              aria-label="Register for TCC @ 1 on Zoom"
-            >
-              <Image
-                src="/tcc-anniversary-registration.jpg"
-                alt=""
-                width={4000}
-                height={1250}
-                sizes="(max-width: 850px) 100vw, 460px"
-              />
-            </a>
             <div className="anniversary-flyer-frame">
               <Image
                 src="/tcc-anniversary-flyer.jpg"
