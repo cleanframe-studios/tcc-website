@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowUpRight, CalendarDays, Clock3, Globe2 } from "lucide-react";
+import { CalendarDays, Clock3, Globe2 } from "lucide-react";
 import AnniversaryCountdown from "@/app/components/AnniversaryCountdown";
 import { anniversaryEvent, getZoomRegistrationUrl } from "@/app/config/anniversary";
 
@@ -18,21 +18,6 @@ export default function AnniversarySection() {
       <meta itemProp="isAccessibleForFree" content="true" />
       <meta itemProp="endDate" content={anniversaryEvent.endDateTime} />
       <div className="anniversary-shell">
-        <a
-          href={registrationUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="anniversary-top-banner"
-          aria-label="Register for TCC @ 1 on Zoom"
-        >
-          <Image
-            src="/tcc-anniversary-registration.jpg"
-            alt=""
-            width={4000}
-            height={1250}
-            sizes="(max-width: 1320px) 100vw, 1320px"
-          />
-        </a>
         <div className="anniversary-grid">
           <div className="anniversary-copy">
             <div
@@ -110,7 +95,6 @@ export default function AnniversarySection() {
                 className="anniversary-register tcc-control"
               >
                 REGISTER FOR FREE
-                <ArrowUpRight aria-hidden="true" />
               </a>
               <div className="anniversary-action-copy">
                 <span className="anniversary-open-status">
@@ -123,20 +107,32 @@ export default function AnniversarySection() {
           </div>
 
           <div className="anniversary-art anniversary-reveal anniversary-delay-three">
+            <a
+              href={registrationUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="anniversary-top-banner"
+              aria-label="Register for TCC @ 1 on Zoom"
+            >
+              <Image
+                src="/tcc-anniversary-registration.jpg"
+                alt=""
+                width={4000}
+                height={1250}
+                sizes="(max-width: 850px) 100vw, 460px"
+              />
+            </a>
             <div className="anniversary-flyer-frame">
               <Image
                 src="/tcc-anniversary-flyer.jpg"
                 alt="TCC @ 1 first anniversary celebration flyer"
                 width={3000}
                 height={4000}
-                sizes="(max-width: 520px) 285px, (max-width: 850px) 320px, 340px"
+                sizes="(max-width: 520px) 260px, (max-width: 850px) 320px, 340px"
               />
             </div>
           </div>
         </div>
-        <span className="anniversary-index" aria-hidden="true">
-          TCC · 2026
-        </span>
       </div>
     </section>
   );
