@@ -1051,6 +1051,10 @@ button {
     display: none;
   }
 
+  .calculator-form > .calculator-primary-button {
+    display: none;
+  }
+
   .calculator-mobile-action {
     position: fixed;
     z-index: 40;
