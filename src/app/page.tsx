@@ -2,7 +2,6 @@ import Link from 'next/link';
 import Image from "next/image";
 import type { Metadata } from "next";
 import HeroCursor from '@/app/components/HeroCursor';
-import AnniversarySection from '@/app/components/AnniversarySection';
 import AnimatedCounter from '@/app/components/AnimatedCounter';
 import HomeHeroBackground from '@/app/components/HomeHeroBackground';
 import SpeakerGallery from '@/app/components/SpeakerGallery';
@@ -78,20 +77,12 @@ export default function Home() {
           >
             Learn More
           </Link>
-          <a
-            href="#anniversary"
-            className="tcc-control px-8 py-4 bg-white/10 border border-amber-300/70 text-white text-base font-bold rounded-full hover:bg-amber-300 hover:text-blue-950 text-center"
-          >
-            TCC @ 1
-          </a>
         </div>
       </div>
 
       {/* SCROLLING CONTENT */}
       <div className="relative z-20 shadow-[0_-20px_50px_rgba(0,0,0,0.25)]">
 
-        <AnniversarySection />
-        
         <section className="py-24 px-6 tcc-canvas border-b border-slate-200/60">
           <div className="max-w-4xl mx-auto scroll-fade">
             <div className="p-10 md:p-14 bg-white/80 backdrop-blur-md rounded-3xl border border-slate-200/80 shadow-xl text-center">
